@@ -253,7 +253,7 @@ test.describe('with an unknown AutoScale status', () => {
 });
 
 test('A long list fills the rest of the window and keeps its header', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 1200 });
   await page.goto('/fleet');
   const { rows, scroller, header, dropdown, line, footer } = findTable(page);
   await expect(rows).toHaveCount(12);
@@ -269,7 +269,7 @@ test('A long list fills the rest of the window and keeps its header', async ({ p
   expect(firstRow.y + firstRow.height).toBeLessThanOrEqual(area.y + area.height);
   // Only the page's padding and the footer's own lie below the footer text.
   const footerBox = await getBox(footer);
-  expect(900 - (footerBox.y + footerBox.height)).toBeLessThan(40);
+  expect(1200 - (footerBox.y + footerBox.height)).toBeLessThan(40);
 
   await scrollToEnd(scroller);
   expect(await getScrollTop(scroller)).toBeGreaterThan(0);
@@ -279,16 +279,17 @@ test('A long list fills the rest of the window and keeps its header', async ({ p
 });
 
 test('A short window scrolls the page instead of squeezing the table', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 400 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/fleet');
-  const { rows, scroller, line, footer } = findTable(page);
+  const { rows, scroller, header, line, footer } = findTable(page);
   await expect(rows).toHaveCount(12);
   // The frame around the scrolling rows and the footer.
-  expect((await getBox(scroller.locator('..'))).height).toBe(200);
+  expect((await getBox(scroller.locator('..'))).height).toBe(450);
 
   await scrollToEnd(page.getByRole('main'));
-  await expect(line).toBeInViewport({ ratio: 1 });
-  await expect(footer).toBeInViewport({ ratio: 1 });
+  for (const part of [header, rows.nth(0), rows.nth(4), line, footer]) {
+    await expect(part).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('A short list makes a short table', async ({ page }) => {
@@ -320,20 +321,24 @@ test('A short list makes a short table', async ({ page }) => {
   expect((await getBox(dropdown)).y).toBe(dropdownBefore);
 });
 
-// In the tall window above, a short list cannot scroll, so the browser itself returns it to the top.
-test('A new filter starts at its first row when its rows also overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 500 });
-  await page.goto('/fleet');
-  const { rows, scroller } = findTable(page);
-  await expect(rows).toHaveCount(12);
-  await scrollToEnd(scroller);
-  expect(await getScrollTop(scroller)).toBeGreaterThan(0);
+// In the test above, a short list cannot scroll, so the browser itself returns it to the top.
+test.describe('with many Unsupported volumes', () => {
+  const copies = sampleVolumes.map((volume) => ({ ...volume, id: `${volume.id}-copy` }));
+  test.use({ volumes: [[...sampleVolumes, ...copies], { scope: 'test' }] });
 
-  await chooseView(page, 'Unsupported');
-  await expect(rows).toHaveCount(5);
-  expect(await getScrollTop(scroller)).toBe(0);
-  await scrollToEnd(scroller);
-  expect(await getScrollTop(scroller)).toBeGreaterThan(0);
+  test('A new filter starts at its first row when its rows also overflow', async ({ page }) => {
+    await page.goto('/fleet');
+    const { rows, scroller } = findTable(page);
+    await expect(rows).toHaveCount(24);
+    await scrollToEnd(scroller);
+    expect(await getScrollTop(scroller)).toBeGreaterThan(0);
+
+    await chooseView(page, 'Unsupported');
+    await expect(rows).toHaveCount(10);
+    expect(await getScrollTop(scroller)).toBe(0);
+    await scrollToEnd(scroller);
+    expect(await getScrollTop(scroller)).toBeGreaterThan(0);
+  });
 });
 
 test('A narrow window keeps the Volume column in place', async ({ page }) => {

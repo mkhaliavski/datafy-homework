@@ -29,10 +29,9 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   open. What opens is outside this feature.
 - **T12** Each **AutoScale status** has an info icon before it. IF the analyst points at the icon or
   presses it, THEN a tooltip repeats the status, such as "Boot Volume".
-- **T13** The table takes at most the height the window has left below everything else, so the page
-  itself does not scroll. IF its rows need more, THEN they scroll inside the table, under a header that
-  stays in place. IF less than 200 px is left, THEN the table may still take 200 px and the page
-  scrolls.
+- **T13** The table takes at most the height the window has left below everything else. IF its rows need
+  more, THEN they scroll inside the table, under a header that stays in place. IF less than 450 px is
+  left, THEN the table may still take 450 px, about six rows, and the page scrolls.
 - **T14** IF the rows need less than the height that is left, THEN the table is only as tall as its rows,
   and the result line and footer follow directly below them. What is above the table never moves.
 - **T15** The table takes the full width of the page, and each column is at least as wide as its content.
@@ -49,12 +48,13 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 
 - **All matching rows are shown, without pages.** Pagination is out of scope. The result line keeps
   the wording of a paged list, always from 1 to the filtered total, so pages can be added later.
-- **The table takes at most the height that is left, so the page does not scroll.** One scrolling area
-  is easier to follow than a scrolling table inside a scrolling page. The cost: with the cards and
-  charts above it, a 900 px window leaves the table about 200 px, which is one or two rows. Rejected: a
-  table as tall as the window, which the analyst reaches by scrolling the page.
-- **Below 200 px the page scrolls after all.** A smaller table would have no room for a whole row, or
-  for an error with its Retry button.
+- **The table keeps room for about six rows, even if the page must scroll.** With the cards and charts
+  above it, a 900 px window has room for only two rows, too few to compare volumes. The cost: in such a
+  window there are two scrolling areas, the page and the table. Rejected: squeezing the table so that
+  the page never scrolls.
+- **More rows scroll inside the table.** The header and the result line stay with the rows, however many
+  volumes there are. Rejected: a table as long as its rows, where the header scrolls away and the result
+  line, the footer and the sideways scrollbar are below the last row.
 - **A short list makes a short table.** Rejected: the same height for every filter, which leaves white
   space between a few rows and the result line. The cost: the result line and the footer move when the
   filter changes.
@@ -192,7 +192,7 @@ Checked by: automated
 
 ### A long list fills the rest of the window and keeps its header (T13)
 
-1. Open the page in a 1440 x 900 window.
+1. Open the page in a 1440 x 1200 window.
 2. Scroll the table to its last row.
 
 Expected: after step 1 the page has nothing to scroll. The dropdown, the header, at least one whole
@@ -203,10 +203,11 @@ Checked by: automated
 
 ### A short window scrolls the page instead of squeezing the table (T13)
 
-1. Open the page in a 1440 x 400 window.
+1. Open the page in a 1440 x 900 window.
 2. Scroll the page to its end.
 
-Expected: the table is 200 px tall. After step 2 the result line and the footer are visible.
+Expected: the table is 450 px tall. After step 2 the header, the first five rows whole, the
+result line and the footer are visible together.
 
 Checked by: automated
 
