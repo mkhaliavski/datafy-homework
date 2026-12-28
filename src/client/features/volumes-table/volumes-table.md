@@ -49,7 +49,7 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 - **All matching rows are shown, without pages.** Pagination is out of scope. The result line keeps
   the wording of a paged list, always from 1 to the filtered total, so pages can be added later.
 - **The table keeps room for about six rows, even if the page must scroll.** With the cards and charts
-  above it, a 900 px window has room for only two rows, too few to compare volumes. The cost: in such a
+  above it, a 900 px window has room for only three rows, too few to compare volumes. The cost: in such a
   window there are two scrolling areas, the page and the table. Rejected: squeezing the table so that
   the page never scrolls.
 - **More rows scroll inside the table.** The header and the result line stay with the rows, however many

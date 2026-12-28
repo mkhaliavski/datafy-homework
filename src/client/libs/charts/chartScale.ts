@@ -4,12 +4,13 @@ export type ChartUnit = '%' | 'GiB';
 
 /**
  * Percentages always run from 0 to 100. Amounts start at 0 and end at a round number above the
- * highest value, because a scale fitted to the data makes a small change look like a surge.
+ * highest value, because a scale fitted to the data makes a small change look like a surge. There are
+ * at most four labels, because the charts are low.
  */
 export function valueTicks(values: readonly number[], unit: ChartUnit): number[] {
-  if (unit === '%') return [0, 25, 50, 75, 100];
+  if (unit === '%') return [0, 50, 100];
   const highest = values.reduce((a, b) => Math.max(a, b), 0);
-  const step = roundStep(highest / 4);
+  const step = roundStep(highest / 2);
   const count = Math.floor(highest / step) + 1;
   return Array.from({ length: count + 1 }, (_, index) => index * step);
 }

@@ -36,8 +36,10 @@ uses `GET /api/fleet/utilization?range=`.
 - **"0 of 12" stays above empty charts.** It explains why they say "No Results".
 - **The title stands on the page, without a card around the whole section.** Each chart is already a
   card, and a card inside a card adds a second border and shadow.
-- **The chart itself is 180 px tall, without its heading and padding.** Counting those in would leave
-  about 110 px, which is tight for five axis labels.
+- **Each chart card is 180 px tall, with its heading and padding.** The design asks for this, and it
+  leaves more of the window to the table. The chart itself gets about 110 px, so its vertical axis has
+  only a few labels, such as 0%, 50% and 100%. Rejected: 180 px for the chart alone, which made each card
+  247 px tall.
 - **Total Usage can jump when a volume starts or stops reporting.** No disk filled up; the sum covers
   more or fewer volumes. This follows from F3, which the assignment prescribes.
 - **Saving a Review does not reload the charts.** It cannot affect them.
@@ -133,8 +135,8 @@ Checked by: automated
 1. Open the page in a 1440 x 900 window.
 2. Make the window 800 px wide.
 
-Expected: both times the charts are side by side and equally wide, and the page does not scroll
-sideways.
+Expected: both times the charts are side by side, equally wide and 180 px tall with their headings, and
+the page does not scroll sideways.
 
 Checked by: automated
 

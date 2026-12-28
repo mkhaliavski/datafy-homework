@@ -75,6 +75,7 @@ function Chart({ points, unit, lineColor, summary }: ChartProps) {
         tick={AXIS_LABEL}
         tickLine={false}
         axisLine={false}
+        height={20}
       />
       <YAxis
         domain={[0, yTicks.at(-1) ?? 'auto']}

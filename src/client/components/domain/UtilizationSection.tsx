@@ -20,7 +20,8 @@ type UtilizationSectionProps = {
 };
 
 const LAYOUTS = {
-  'side-by-side': { panels: 'grid grid-cols-2 gap-6', height: 180, errorKeepsHeight: true },
+  // With its heading, padding and border, each panel is 180 px tall.
+  'side-by-side': { panels: 'grid grid-cols-2 gap-6', height: 113, errorKeepsHeight: true },
   stacked: { panels: 'grid gap-3', height: 160, errorKeepsHeight: false },
 };
 

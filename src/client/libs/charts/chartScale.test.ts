@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { timeTicks, valueTicks } from './chartScale';
 
 test('amounts run from 0 to a round number above the highest value', () => {
-  expect(valueTicks([2510.8, 2603], 'GiB')).toEqual([0, 1000, 2000, 3000]);
+  expect(valueTicks([2510.8, 2603], 'GiB')).toEqual([0, 2000, 4000]);
   expect(valueTicks([3000], 'GiB').at(-1)).toBeGreaterThan(3000);
   expect(valueTicks([0], 'GiB')).toEqual([0, 1]);
 });
 
 test('percentages always run from 0 to 100', () => {
-  expect(valueTicks([12], '%')).toEqual([0, 25, 50, 75, 100]);
+  expect(valueTicks([12], '%')).toEqual([0, 50, 100]);
 });
 
 test('time labels are whole hours, or every 6 hours for a day', () => {

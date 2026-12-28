@@ -206,6 +206,7 @@ test('The charts stay side by side in a narrow window', async ({ page }) => {
       expect(right.y).toBe(left.y);
       expect(right.x).toBeGreaterThan(left.x + left.width);
       expect(right.width).toBeCloseTo(left.width);
+      expect([left.height, right.height]).toEqual([180, 180]);
       expect(chart.x + chart.width).toBeLessThanOrEqual(left.x + left.width);
     }).toPass({ timeout: 5000 });
     for (const area of [page.getByRole('main'), page.locator('html')]) {
