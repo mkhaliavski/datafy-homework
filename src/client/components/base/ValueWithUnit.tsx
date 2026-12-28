@@ -11,7 +11,7 @@ export function ValueWithUnit({ value, unit }: ValueWithUnitProps) {
   if (value === null) return t('common.notAvailable');
   return (
     <span>
-      {formatNumber(value)} <span className="text-muted">{unit}</span>
+      {formatNumber(value)} <span className="font-normal text-muted">{unit}</span>
     </span>
   );
 }

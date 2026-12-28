@@ -12,16 +12,16 @@ type VolumesToolbarProps = {
   view: VolumeView;
   onViewChange: (view: VolumeView) => void;
   /** Undefined while they are not known. */
-  counts: VolumesTableAnswer['viewCounts'] | undefined;
+  totals: VolumesTableAnswer['totals'] | undefined;
 };
 
-export function VolumesToolbar({ view, onViewChange, counts }: VolumesToolbarProps) {
+export function VolumesToolbar({ view, onViewChange, totals }: VolumesToolbarProps) {
   const { t } = useTranslation();
 
   function getLabel(option: VolumeView): string {
     const name = option === 'all' ? t('volumesTable.allVolumes') : t(`eligibility.${option}`);
-    if (!counts) return name;
-    return t('volumesTable.viewWithCount', { name, total: formatNumber(counts[option]) });
+    if (!totals) return name;
+    return t('volumesTable.viewWithCount', { name, total: formatNumber(totals[option]) });
   }
 
   return (

@@ -48,6 +48,10 @@ async function scrollToEnd(area: Locator) {
   await area.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
 }
 
+/** How far the page can scroll. */
+const getPageOverflow = (page: Page) =>
+  page.getByRole('main').evaluate((node) => node.scrollHeight - node.clientHeight);
+
 const getScrollTop = (area: Locator) => area.evaluate((element) => element.scrollTop);
 
 async function getBox(element: Locator) {
@@ -144,6 +148,16 @@ test.describe('with no volumes', () => {
     await expect(header).toBeVisible();
     await expect(line).toHaveText('0 volumes');
   });
+
+  test('An empty table does not make the page scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/fleet');
+    const { table, footer } = findTable(page);
+    await expect(table.getByText('No volumes in this account')).toBeVisible();
+
+    await expect(footer).toBeInViewport({ ratio: 1 });
+    expect(await getPageOverflow(page)).toBe(0);
+  });
 });
 
 test.describe('with one volume', () => {
@@ -185,14 +199,32 @@ test('Long and missing values are readable', async ({ page }) => {
   await expect(missing.locator('*')).toHaveCount(0);
 });
 
-test('Only the Name tag wraps', async ({ page }) => {
+test("The columns have the design's widths", async ({ page }) => {
+  await page.goto('/fleet');
+  const { table, rows } = findTable(page);
+  const getShares = () =>
+    table.getByRole('columnheader').evaluateAll((cells) => {
+      const widths = cells.map((cell) => cell.getBoundingClientRect().width);
+      const total = widths.reduce((sum, width) => sum + width, 0);
+      return widths.map((width) => Math.round((width / total) * 100));
+    });
+  const shares = [24, 15, 11, 10, 13, 15, 12];
+
+  await expect(rows).toHaveCount(12);
+  expect(await getShares()).toEqual(shares);
+  await chooseView(page, 'Unsupported');
+  await expect(rows).toHaveCount(5);
+  expect(await getShares()).toEqual(shares);
+});
+
+test('Only the Name tag and the AutoScale status wrap', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto('/fleet');
   const { rows } = findTable(page);
   await expect(rows).toHaveCount(12);
 
-  const values = rows.locator('td:first-child button, td:not(:first-child)');
-  await expect(values).toHaveCount(12 * 7);
+  const values = rows.locator('td:first-child button, td:not(:first-child, :nth-child(6))');
+  await expect(values).toHaveCount(12 * 6);
   const broken = await values.evaluateAll((elements) =>
     elements
       .filter((element) => {
@@ -211,6 +243,23 @@ test('Only the Name tag wraps', async ({ page }) => {
       .map((element) => element.textContent),
   );
   expect(broken).toEqual([]);
+
+  const brokenStatuses = await rows.locator('td:nth-child(6)').evaluateAll((cells) =>
+    cells
+      .filter((cell) => {
+        const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT).nextNode();
+        if (!text?.textContent) return true;
+        const range = document.createRange();
+        const breaksWord = [...text.textContent.matchAll(/\S+/g)].some(({ 0: word, index }) => {
+          range.setStart(text, index);
+          range.setEnd(text, index + word.length);
+          return range.getClientRects().length > 1;
+        });
+        return breaksWord || cell.scrollWidth > cell.clientWidth;
+      })
+      .map((cell) => cell.textContent),
+  );
+  expect(brokenStatuses).toEqual([]);
 });
 
 test('A Volume ID can be reached and named by keyboard', async ({ page }) => {
@@ -321,7 +370,23 @@ test('A short list makes a short table', async ({ page }) => {
   expect((await getBox(dropdown)).y).toBe(dropdownBefore);
 });
 
-// In the test above, a short list cannot scroll, so the browser itself returns it to the top.
+test('A short list leaves no empty space below it', async ({ page }) => {
+  // Too low for any table, so the page always scrolls and its end shows what is below the table.
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto('/fleet');
+  const { rows, scroller } = findTable(page);
+  await expect(rows).toHaveCount(12);
+  await chooseView(page, 'Pending Setup');
+  await expect(rows).toHaveCount(3);
+
+  await scrollToEnd(page.getByRole('main'));
+  const frame = await getBox(scroller.locator('..'));
+  // Only the page's padding.
+  expect(600 - (frame.y + frame.height)).toBeCloseTo(24, 0);
+  expect(await scroller.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+});
+
+// In 'A short list makes a short table', a short list cannot scroll, so the browser itself returns it to the top.
 test.describe('with many Unsupported volumes', () => {
   const copies = sampleVolumes.map((volume) => ({ ...volume, id: `${volume.id}-copy` }));
   test.use({ volumes: [[...sampleVolumes, ...copies], { scope: 'test' }] });
@@ -389,6 +454,8 @@ test('A new filter never shows the old rows', async ({ page }) => {
   const release = await delayAnswers(page, SUPPORTED);
   await chooseView(page, 'Supported');
   await expect(skeleton.first()).toBeVisible();
+  // Five rows of seven columns.
+  await expect(skeleton).toHaveCount(5 * 7);
   await expect(header).toBeVisible();
   await expect(rows).toHaveCount(0);
   await expect(line).toHaveCount(0);

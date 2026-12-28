@@ -8,13 +8,9 @@ export function buildVolumesTable(
 ): VolumesTableAnswer {
   const withEligibility = (wanted: Eligibility) =>
     volumes.filter((volume) => volume.eligibility === wanted);
-  const matching = eligibility ? withEligibility(eligibility) : volumes;
-
   return {
-    rows: matching.map(toRow),
-    accountTotal: volumes.length,
-    filteredTotal: matching.length,
-    viewCounts: {
+    rows: (eligibility ? withEligibility(eligibility) : volumes).map(toRow),
+    totals: {
       all: volumes.length,
       Supported: withEligibility('Supported').length,
       'Pending Setup': withEligibility('Pending Setup').length,

@@ -17,10 +17,11 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   this view" and the line reads "0 volumes".
 - **T5** IF the account has no volumes, THEN the table shows "No volumes in this account", whatever
   the filter, and the line reads "0 volumes".
-- **T6** The server filters and counts. Its answer carries the rows, the account total, the filtered
-  total and the count of every dropdown option.
-- **T7** IF a Name tag is long, THEN it wraps in full and the row grows. Every other value stays on one
-  line and is shown whole.
+- **T6** The server filters and counts. Its answer carries only the matching rows and the totals: all
+  volumes, then each **Eligibility**, whatever the filter. The page reads every number from the totals
+  and calculates none.
+- **T7** IF a Name tag or an **AutoScale status** is long, THEN it wraps in full and the row grows. Every
+  other value stays on one line and is shown whole.
 - **T8** IF the table is loading or has failed, THEN the result line is hidden.
 - **T9** The columns are Volume, Instance ID, Current Size, Utilization, Eligibility, AutoScale status
   and Review status.
@@ -29,12 +30,15 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   open. What opens is outside this feature.
 - **T12** Each **AutoScale status** has an info icon before it. IF the analyst points at the icon or
   presses it, THEN a tooltip repeats the status, such as "Boot Volume".
-- **T13** The table takes at most the height the window has left below everything else. IF its rows need
-  more, THEN they scroll inside the table, under a header that stays in place. IF less than 450 px is
-  left, THEN the table may still take 450 px, about six rows, and the page scrolls.
+- **T13** A list of more than six rows takes at most the height the window has left below everything
+  else. IF its rows need more, THEN they scroll inside the table, under a header that stays in place. IF
+  less than 450 px is left, THEN the table may still take 450 px, about six rows, and the page scrolls.
 - **T14** IF the rows need less than the height that is left, THEN the table is only as tall as its rows,
-  and the result line and footer follow directly below them. What is above the table never moves.
-- **T15** The table takes the full width of the page, and each column is at least as wide as its content.
+  and the result line and footer follow directly below them. A list of up to six rows, an empty table
+  and a failed one are always shown whole, and the page keeps no empty space for more rows. What is
+  above the table never moves, unless the page was scrolled further than its new height allows.
+- **T15** The table takes the full width of the page. Its columns take 24, 15, 11, 10, 13, 15 and 12% of
+  it, in the order of T9, but each is at least as wide as its content.
   IF the window is too narrow for that, THEN the columns scroll sideways inside the table while the
   Volume column stays in place. The page itself does not scroll sideways.
 - **T16** IF the filter changes, THEN the table starts at its first row.
@@ -43,6 +47,8 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 - **T18** The "Volume Review" tab and the Filters button are decorative: the keyboard reaches them and
   they do nothing.
 - **T19** IF a request asks for an eligibility that does not exist, THEN the server rejects it.
+- **T20** IF the table is loading, THEN it shows five skeleton rows, and the page keeps the height that a
+  long list needs until the answer arrives.
 
 ## Decisions
 
@@ -58,17 +64,27 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 - **A short list makes a short table.** Rejected: the same height for every filter, which leaves white
   space between a few rows and the result line. The cost: the result line and the footer move when the
   filter changes.
+- **Only a long list reserves 450 px.** Reserving it for every table made the page scroll over empty
+  space below a few rows or "No volumes in this account". The cost: in a low window the page gets
+  shorter when such an answer arrives, and scrolls up if it was at its end.
+- **Loading keeps the height of a long list.** Otherwise a page scrolled down to the table would jump on
+  every change of the filter.
+- **The totals hold every count once.** The account total is the one for all volumes, and the filtered
+  total is the one for the selected view. Rejected: separate fields for these two, which repeated the
+  same numbers; and leaving out the total for all volumes, which the page would then have to add up.
 - **The Volume column stays in place.** Otherwise "36%" would stand there without its volume.
 - **The tooltip repeats the status instead of explaining it.** We have no confirmed meaning for these
   statuses. An explanation could be wrong, or read as the reason for the **Eligibility**, which is
   independent.
 - **"Volume view" is not shown on screen.** It names the dropdown for screen readers. The selected
   option speaks for itself.
-- **The columns take their width from their content.** Nothing has to be tuned when a value or a title
-  changes. The cost: the columns shift when rows replace the skeletons, and when the filter changes.
-  Rejected: a fixed share for each column, which wrapped values that had room elsewhere.
-- **Only the Name tag wraps.** It can be a whole sentence. The other values are short, and a tag broken
-  over several lines looks wrong.
+- **The columns have the design's shares.** They also stay in place when rows replace the skeletons and
+  when the filter changes. The cost: "Unsupported Volume Size" needs two lines at 1440 px. In a window
+  too narrow for the shares, content decides the widths, so nothing is cut off. Rejected: widths taken
+  from the content alone, which differed from the design.
+- **Only the Name tag and the AutoScale status wrap.** The first can be a whole sentence, and the second
+  has several words. The other values are short, and an ID or a tag broken over several lines looks
+  wrong.
 - **A row carries only what the columns show.** Of the **Review** it says only whether there is one.
 
 ## Scenarios
@@ -98,8 +114,8 @@ Checked by: automated
 
 1. Request `/api/volumes`, then the same with each eligibility.
 
-Expected: 12, 4, 3 and 5 rows in file order. Every answer has an account total of 12, its own filtered
-total, and the counts 12, 4, 3 and 5.
+Expected: 12, 4, 3 and 5 rows in file order. Besides its rows, every answer has only the
+totals: 12, 4, 3 and 5.
 
 Checked by: automated
 
@@ -138,6 +154,14 @@ volumes".
 
 Checked by: automated
 
+### An empty table does not make the page scroll (T14)
+
+1. Open the page with no volumes in a 1440 x 900 window.
+
+Expected: the whole page is visible, down to the footer text, and has nothing to scroll.
+
+Checked by: automated
+
 ### A single result is written in the singular (T3)
 
 1. Open the page with one volume.
@@ -156,11 +180,21 @@ Name tag" and Utilization "N/A". dev-sandbox-02 shows Instance ID "N/A", without
 
 Checked by: automated
 
-### Only the Name tag wraps (T7, T15)
+### The columns have the design's widths (T15)
+
+1. Open the page in a 1440 x 900 window.
+2. Choose Unsupported.
+
+Expected: both times the columns take 24, 15, 11, 10, 13, 15 and 12% of the table's width.
+
+Checked by: automated
+
+### Only the Name tag and the AutoScale status wrap (T7, T15)
 
 1. Open the page in an 800 x 900 window.
 
-Expected: in every row, every value except the Name tag is on one line and shown whole.
+Expected: in every row, every value except the Name tag and the AutoScale status is on one line and
+shown whole. No AutoScale status is cut off or broken inside a word.
 
 Checked by: automated
 
@@ -224,6 +258,17 @@ and 4 the table starts at its first row.
 
 Checked by: automated
 
+### A short list leaves no empty space below it (T14)
+
+1. Open the page in a 1440 x 600 window.
+2. Choose Pending Setup.
+3. Scroll the page to its end.
+
+Expected: all three rows are shown without scrolling inside the table, and only the page's padding is
+below the footer.
+
+Checked by: automated
+
 ### A narrow window keeps the Volume column in place (T15)
 
 1. Open the page in an 800 x 900 window.
@@ -251,12 +296,12 @@ Expected: both can be focused. No request is sent and nothing on the page change
 
 Checked by: automated
 
-### A new filter never shows the old rows (G1, T1, T8)
+### A new filter never shows the old rows (G1, T1, T8, T20)
 
 1. Open the page and wait for its rows.
 2. Delay the answer for Supported and choose Supported.
 
-Expected: skeleton rows under the header, no old rows, no result line, and the dropdown reads
+Expected: five skeleton rows under the header, no old rows, no result line, and the dropdown reads
 "Supported" without a number. Then 4 rows and "Supported (4)".
 
 Checked by: automated
