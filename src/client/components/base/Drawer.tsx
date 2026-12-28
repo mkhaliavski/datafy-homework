@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TOAST_VIEWPORT_ATTRIBUTE } from '../../libs/toasts/toast';
+import { TOAST_VIEWPORT_ATTRIBUTE } from '@/libs/toasts/toast';
 import { Button } from './Button';
 
 export type DrawerCloseReason = 'close-button' | 'escape' | 'outside-press';

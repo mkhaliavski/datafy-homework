@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { eligibilitySchema } from '../../../shared/models/volume';
-import { Badge } from '../base/Badge';
+import { eligibilitySchema } from '@shared/models/volume';
+import { Badge } from '@/components/base/Badge';
 
 const TONES = { Supported: 'green', 'Pending Setup': 'amber', Unsupported: 'grey' } as const;
 

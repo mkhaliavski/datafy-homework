@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatNumber } from '../../libs/format/format';
+import { formatNumber } from '@/libs/format/format';
 
 type ValueWithUnitProps = {
   value: number | null;

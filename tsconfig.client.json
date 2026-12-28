@@ -6,6 +6,10 @@
     "lib": ["es2024", "dom", "dom.iterable"],
     "types": ["vite/client"],
     "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./src/client/*"],
+      "@shared/*": ["./src/shared/*"]
+    },
     "tsBuildInfoFile": "node_modules/.cache/tsconfig.client.tsbuildinfo"
   },
   "include": ["src/client", "src/shared"]

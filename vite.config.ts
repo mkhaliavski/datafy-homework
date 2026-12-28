@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // The import aliases are defined once, in tsconfig.client.json.
+  resolve: { tsconfigPaths: true },
   server: {
     proxy: { '/api': 'http://localhost:3001' },
   },

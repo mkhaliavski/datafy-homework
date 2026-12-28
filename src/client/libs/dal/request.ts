@@ -1,4 +1,4 @@
-import { apiErrorSchema } from '../../../shared/api/apiError';
+import { apiErrorSchema } from '@shared/api/apiError';
 
 export const REQUEST_TIMEOUT_MS = 10_000;
 

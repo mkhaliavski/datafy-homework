@@ -1,7 +1,7 @@
 import { Toast } from '@base-ui/react/toast';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { TOAST_DURATION_MS, TOAST_VIEWPORT_ATTRIBUTE, toastManager } from '../../libs/toasts/toast';
+import { TOAST_DURATION_MS, TOAST_VIEWPORT_ATTRIBUTE, toastManager } from '@/libs/toasts/toast';
 import { Button } from './Button';
 
 /** Rendered once for the whole app. Call `showToast` to add one. */

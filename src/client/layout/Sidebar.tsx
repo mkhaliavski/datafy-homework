@@ -1,6 +1,6 @@
 import { ChartSpline, CircleHelp, Cloud, Compass, LayoutDashboard, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '../components/base/Badge';
+import { Badge } from '@/components/base/Badge';
 import { NavItem } from './NavItem';
 
 export function Sidebar() {

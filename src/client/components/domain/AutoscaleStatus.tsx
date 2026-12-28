@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { Tooltip } from '../base/Tooltip';
+import { Tooltip } from '@/components/base/Tooltip';
 
 const knownStatusSchema = z.enum([
   'No AutoScaler',
