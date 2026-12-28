@@ -15,6 +15,8 @@ and how many still **need review**. Each has its own endpoint: `GET /api/stats/t
   title and description stay.
 - **S5** The cards read "Total volumes" with "All volumes in account", and "Needs review" with
   "Volumes without a saved review".
+- **S6** The cards stand side by side from the left and are equally wide. They share the page's width,
+  but neither is wider than 320 px.
 
 ## Decisions
 
@@ -33,12 +35,26 @@ and how many still **need review**. Each has its own endpoint: `GET /api/stats/t
 Expected: "Total volumes", "All volumes in account" and 12; "Needs review", "Volumes without a saved
 review" and 10.
 
+Checked by: automated
+
 ### The server counts the volumes and those that need review (S1, S2)
 
 1. Request `/api/stats/total-volumes` and `/api/stats/needs-review` with the sample data.
 2. Request both with no volumes.
 
 Expected: 12 and 10, then 0 and 0.
+
+Checked by: automated
+
+### The cards stay compact in a wide window (S6)
+
+1. Open the page in a 1440 x 900 window.
+2. Make the window 800 px wide.
+
+Expected: after step 1 both cards are 320 px wide, side by side. After step 2 they are still side by
+side and equally wide, but narrower.
+
+Checked by: automated
 
 ### The filter does not change the cards (S1)
 
@@ -53,6 +69,8 @@ Expected: the cards still show 12 and 10.
 
 Expected: both cards show 0.
 
+Checked by: automated
+
 ### A card shows a skeleton until its number arrives (S4)
 
 1. Delay the answer of `/api/stats/needs-review`.
@@ -60,6 +78,8 @@ Expected: both cards show 0.
 
 Expected: "Needs review" keeps its title and description and shows a skeleton instead of a number.
 "Total volumes" shows 12.
+
+Checked by: automated
 
 ### One card fails and recovers (S3, G4, G5, G6)
 
@@ -71,6 +91,8 @@ Expected: during the retries the card shows a skeleton. After them it shows "Cou
 below its title and description, while "Total volumes" shows 12. After Retry the skeleton returns,
 then 10.
 
+Checked by: automated
+
 ### Returning to the tab refreshes the cards silently (G2, G3)
 
 1. Open the page and wait for both numbers.
@@ -78,6 +100,8 @@ then 10.
 3. Return to the tab.
 
 Expected: 10 stays on screen, without a skeleton, until 9 replaces it.
+
+Checked by: automated
 
 ### A failed refresh replaces the number with the error (G2, G5)
 
@@ -88,6 +112,8 @@ Expected: 10 stays on screen, without a skeleton, until 9 replaces it.
 Expected: 12 stays during the retries. Then "Total volumes" shows "Couldn't load" and Retry, and
 "Needs review" still shows 10.
 
+Checked by: automated
+
 ### A crash stays inside its card (G10, G11)
 
 1. Make `/api/stats/total-volumes` answer 200 with the body `null`.
@@ -96,3 +122,5 @@ Expected: 12 stays during the retries. Then "Total volumes" shows "Couldn't load
 
 Expected: that card alone shows "Something went wrong" and Retry; the other shows 10. After Retry a
 skeleton, then 12.
+
+Checked by: automated
