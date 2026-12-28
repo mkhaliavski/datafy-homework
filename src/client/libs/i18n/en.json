@@ -57,6 +57,17 @@
     "reviewed": "Reviewed",
     "needsReview": "Needs review"
   },
+  "statCards": {
+    "totalVolumes": {
+      "title": "Total volumes",
+      "description": "All volumes in account"
+    },
+    "needsReview": {
+      "title": "Needs review",
+      "description": "Volumes without a saved review"
+    },
+    "loadError": "Couldn't load"
+  },
   "utilization": {
     "title": "Utilization over time",
     "utilization": "Utilization",

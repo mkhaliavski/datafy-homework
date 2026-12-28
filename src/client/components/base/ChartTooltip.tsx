@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { formatDayAndMonth, formatNumber, formatPercent, formatTime } from '../../libs/format/format';
-import type { ChartUnit } from '../../libs/charts/chartScale';
+import { formatDayAndMonth, formatNumber, formatPercent, formatTime } from '@/libs/format/format';
+import type { ChartUnit } from '@/libs/charts/chartScale';
 
 type ChartTooltipProps = {
   isActive: boolean;

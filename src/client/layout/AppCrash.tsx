@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '../components/base/Button';
+import { Button } from '@/components/base/Button';
 
 /** Replaces the whole page when something crashes outside every area's own error boundary. */
 export function AppCrash() {

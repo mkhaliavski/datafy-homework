@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { type Range, rangeSchema } from '../../../shared/api/range';
-import type { UtilizationSample } from '../../../shared/models/volume';
-import { formatNumber, formatPercent } from '../../libs/format/format';
-import { ChartPanel, type ChartPoint } from '../base/ChartPanel';
-import { ErrorTile } from '../base/ErrorTile';
-import { Select } from '../base/Select';
+import { type Range, rangeSchema } from '@shared/api/range';
+import type { UtilizationSample } from '@shared/models/volume';
+import { formatNumber, formatPercent } from '@/libs/format/format';
+import { ChartPanel, type ChartPoint } from '@/components/base/ChartPanel';
+import { ErrorTile } from '@/components/base/ErrorTile';
+import { Select } from '@/components/base/Select';
 
 type UtilizationSectionProps = {
   /** In time order. Undefined while a skeleton should show. */

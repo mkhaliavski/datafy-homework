@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatNumber, formatTime } from '../../libs/format/format';
-import { type ChartUnit, timeTicks, valueTicks } from '../../libs/charts/chartScale';
+import { formatNumber, formatTime } from '@/libs/format/format';
+import { type ChartUnit, timeTicks, valueTicks } from '@/libs/charts/chartScale';
 import { Card } from './Card';
 import { ChartTooltip } from './ChartTooltip';
 import { EmptyMessage } from './EmptyMessage';

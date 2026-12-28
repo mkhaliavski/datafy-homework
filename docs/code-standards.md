@@ -37,6 +37,10 @@ none of these.
 Features never import each other. `client` and `server` never import each other; both may import
 `shared`. No lint rule checks this.
 
+In `client`, `@/` is `src/client` and `@shared/` is `src/shared`. Use them for anything outside the
+file's own folder, and `./` inside it; never `../`. The server and `e2e` keep relative imports,
+because Node runs them without a build and does not know these aliases.
+
 ## TypeScript
 
 - Use `type`, not `interface` (ESLint checks it). The exception is a `.d.ts` file that extends a
