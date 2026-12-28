@@ -9,15 +9,24 @@ export function shouldRetry(failureCount: number, error: Error): boolean {
   return !isClientError && failureCount < MAX_RETRIES;
 }
 
+/** Data younger than this is shown again without asking the server. */
+const STALE_TIME_MS = 60_000;
+
 /**
- * Everything not set here is the library's default on purpose: data is always stale, so returning
- * to the tab or to earlier data refreshes it silently, and unused data is kept for 5 minutes.
+ * Everything not set here is the library's default on purpose, such as keeping unused data for 5
+ * minutes. Data older than `STALE_TIME_MS` is shown at once too, and refreshed silently.
  */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      // 'always': otherwise requests wait while the browser is offline instead of failing.
-      queries: { retry: shouldRetry, networkMode: 'always' },
+      queries: {
+        retry: shouldRetry,
+        staleTime: STALE_TIME_MS,
+        // 'always': returning to the tab refreshes fresh data too (G3).
+        refetchOnWindowFocus: 'always',
+        // 'always': otherwise requests wait while the browser is offline instead of failing.
+        networkMode: 'always',
+      },
       mutations: { retry: false, networkMode: 'always' },
     },
   });

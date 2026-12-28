@@ -12,10 +12,10 @@ export const utilizationSampleSchema = z.object({
 export type UtilizationSample = z.infer<typeof utilizationSampleSchema>;
 
 /**
- * A complete volume, as the server holds it. No endpoint sends all of it: derive what one sends
- * from `Volume` with `Pick` or `Omit`, so that every field is defined only here.
+ * Everything known about a volume except its samples. Derive a smaller answer from it with `Pick` or
+ * `Omit`, so that every field is defined only here.
  */
-export const volumeSchema = z.object({
+export const volumeDetailsSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
   region: z.string(),
@@ -36,6 +36,5 @@ export const volumeSchema = z.object({
   tags: z.array(z.object({ key: z.string(), value: z.string() })),
   eligibilityNotes: z.array(z.object({ title: z.string(), detail: z.string() })),
   review: reviewSchema,
-  utilizationHistory: z.array(utilizationSampleSchema),
 });
-export type Volume = z.infer<typeof volumeSchema>;
+export type VolumeDetails = z.infer<typeof volumeDetailsSchema>;

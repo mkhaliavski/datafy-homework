@@ -3,7 +3,7 @@ import { test as base } from '@playwright/test';
 import { createApp } from '../src/server/createApp.ts';
 import { servePage } from '../src/server/servePage.ts';
 import { testVolumes } from '../src/server/testVolumes.ts';
-import type { Volume } from '../src/shared/models/volume.ts';
+import type { Volume } from '../src/server/models/volume.ts';
 
 /**
  * Starts a server of its own for every test, so no test sees another's data. Use

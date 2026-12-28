@@ -1,4 +1,4 @@
-import type { Volume } from '../shared/models/volume.ts';
+import type { Volume } from './models/volume.ts';
 
 export type VolumeStore = {
   /** Every volume, in file order. */

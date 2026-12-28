@@ -63,6 +63,8 @@ Checked by: automated
 
 Expected: the cards still show 12 and 10.
 
+Checked by: automated
+
 ### An empty account shows zeros (S2)
 
 1. Open the page with no volumes.

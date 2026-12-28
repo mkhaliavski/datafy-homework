@@ -44,13 +44,6 @@
       "Unattached": "Unattached",
       "Unsupported Volume Size": "Unsupported Volume Size",
       "Instance Stopped": "Instance Stopped"
-    },
-    "explanation": {
-      "No AutoScaler": "Datafy is not autoscaling this volume.",
-      "Boot Volume": "An instance starts up from this volume.",
-      "Unattached": "This volume is not attached to an instance.",
-      "Unsupported Volume Size": "AutoScaler does not work with a volume of this size.",
-      "Instance Stopped": "The instance this volume is attached to is stopped."
     }
   },
   "reviewStatus": {
@@ -84,5 +77,29 @@
     "loadError": "Couldn't load utilization",
     "summary": "{{title}}, {{range}}: latest {{latest}}, lowest {{lowest}}, highest {{highest}}.",
     "summaryEmpty": "{{title}}, {{range}}: no results."
+  },
+  "volumesTable": {
+    "tab": "Volume Review",
+    "viewLabel": "Volume view",
+    "allVolumes": "All Volumes",
+    "viewWithCount": "{{name}} ({{total}})",
+    "filters": "Filters",
+    "column": {
+      "volume": "Volume",
+      "instanceId": "Instance ID",
+      "currentSize": "Current Size",
+      "utilization": "Utilization",
+      "eligibility": "Eligibility",
+      "autoscaleStatus": "AutoScale status",
+      "reviewStatus": "Review status"
+    },
+    "noNameTag": "No Name tag",
+    "result_zero": "0 volumes",
+    "result_one": "1 - {{total}} out of {{total}} volume",
+    "result_other": "1 - {{total}} out of {{total}} volumes",
+    "footer": "Reviews don't change a volume's eligibility or AutoScale status, and change nothing in AWS.",
+    "noMatch": "No volumes match this view",
+    "emptyAccount": "No volumes in this account",
+    "loadError": "Couldn't load volumes"
   }
 }

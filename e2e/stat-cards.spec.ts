@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { leaveTab, returnToTab, skipRetriesUntilVisible } from './helpers.ts';
+import {
+  delayAnswers,
+  failAnswers,
+  leaveTab,
+  returnToTab,
+  skipRetriesUntilVisible,
+} from './helpers.ts';
 
 const TOTAL_VOLUMES = '**/api/stats/total-volumes';
 const NEEDS_REVIEW = '**/api/stats/needs-review';
@@ -22,26 +28,6 @@ function findCard(page: Page, title: string) {
 
 function findCards(page: Page) {
   return { total: findCard(page, 'Total volumes'), needsReview: findCard(page, 'Needs review') };
-}
-
-/** Holds every answer of one endpoint until `release` is called. */
-async function delayAnswers(page: Page, url: string, json?: unknown) {
-  const { promise, resolve: release } = Promise.withResolvers<void>();
-  await page.route(url, async (route) => {
-    await promise;
-    await (json === undefined ? route.continue() : route.fulfill({ json }));
-  });
-  return release;
-}
-
-/** Makes one endpoint answer 500, and counts the attempts. */
-async function failAnswers(page: Page, url: string) {
-  const attempts = { count: 0 };
-  await page.route(url, async (route) => {
-    attempts.count += 1;
-    await route.fulfill({ status: 500, json: {} });
-  });
-  return attempts;
 }
 
 test("The cards show the account's totals", async ({ page }) => {
@@ -70,6 +56,20 @@ test('The cards stay compact in a wide window', async ({ page }) => {
   expect(await measure()).toBeCloseTo(320);
   await page.setViewportSize({ width: 800, height: 900 });
   expect(await measure()).toBeLessThan(320);
+});
+
+test('The filter does not change the cards', async ({ page }) => {
+  await page.goto('/fleet');
+  const { total, needsReview } = findCards(page);
+  await expect(total.number(12)).toBeVisible();
+  await expect(needsReview.number(10)).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Volume view' }).click();
+  await page.getByRole('option', { name: /^Supported/ }).click();
+  await expect(page.getByRole('table').getByRole('button', { name: /^vol-/ })).toHaveCount(4);
+
+  await expect(total.number(12)).toBeVisible();
+  await expect(needsReview.number(10)).toBeVisible();
 });
 
 test.describe('with no volumes', () => {

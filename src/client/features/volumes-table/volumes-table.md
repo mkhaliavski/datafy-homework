@@ -19,7 +19,8 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   the filter, and the line reads "0 volumes".
 - **T6** The server filters and counts. Its answer carries the rows, the account total, the filtered
   total and the count of every dropdown option.
-- **T7** IF a value is long, THEN it wraps in full and the row grows.
+- **T7** IF a Name tag is long, THEN it wraps in full and the row grows. Every other value stays on one
+  line and is shown whole.
 - **T8** IF the table is loading or has failed, THEN the result line is hidden.
 - **T9** The columns are Volume, Instance ID, Current Size, Utilization, Eligibility, AutoScale status
   and Review status.
@@ -28,12 +29,15 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   open. What opens is outside this feature.
 - **T12** Each **AutoScale status** has an info icon before it. IF the analyst points at the icon or
   presses it, THEN a tooltip repeats the status, such as "Boot Volume".
-- **T13** IF the analyst scrolls the page to its end, THEN the dropdown, table and result line fill
-  the window. The rows scroll inside the table, under a header that stays in place.
-- **T14** The table keeps the same height while loading, failed, empty or filtered, so nothing around
-  it moves.
-- **T15** IF the window is too narrow for all columns, THEN they scroll sideways inside the table
-  while the Volume column stays in place. The page itself does not scroll sideways.
+- **T13** The table takes at most the height the window has left below everything else, so the page
+  itself does not scroll. IF its rows need more, THEN they scroll inside the table, under a header that
+  stays in place. IF less than 200 px is left, THEN the table may still take 200 px and the page
+  scrolls.
+- **T14** IF the rows need less than the height that is left, THEN the table is only as tall as its rows,
+  and the result line and footer follow directly below them. What is above the table never moves.
+- **T15** The table takes the full width of the page, and each column is at least as wide as its content.
+  IF the window is too narrow for that, THEN the columns scroll sideways inside the table while the
+  Volume column stays in place. The page itself does not scroll sideways.
 - **T16** IF the filter changes, THEN the table starts at its first row.
 - **T17** The footer reads "Reviews don't change a volume's eligibility or AutoScale status, and
   change nothing in AWS."
@@ -45,17 +49,26 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 
 - **All matching rows are shown, without pages.** Pagination is out of scope. The result line keeps
   the wording of a paged list, always from 1 to the filtered total, so pages can be added later.
-- **The page scrolls to a tall table.** The cards and charts leave about 195 px for a table in a 900 px
-  window, which is two or three rows. Rejected: a table that takes only the space left over, so that
-  the page never scrolls.
-- **The height never changes.** A table that shrank to three rows would shorten the page and move the
-  dropdown away from the pointer. The cost is white space below a short list.
+- **The table takes at most the height that is left, so the page does not scroll.** One scrolling area
+  is easier to follow than a scrolling table inside a scrolling page. The cost: with the cards and
+  charts above it, a 900 px window leaves the table about 200 px, which is one or two rows. Rejected: a
+  table as tall as the window, which the analyst reaches by scrolling the page.
+- **Below 200 px the page scrolls after all.** A smaller table would have no room for a whole row, or
+  for an error with its Retry button.
+- **A short list makes a short table.** Rejected: the same height for every filter, which leaves white
+  space between a few rows and the result line. The cost: the result line and the footer move when the
+  filter changes.
 - **The Volume column stays in place.** Otherwise "36%" would stand there without its volume.
 - **The tooltip repeats the status instead of explaining it.** We have no confirmed meaning for these
   statuses. An explanation could be wrong, or read as the reason for the **Eligibility**, which is
   independent.
 - **"Volume view" is not shown on screen.** It names the dropdown for screen readers. The selected
   option speaks for itself.
+- **The columns take their width from their content.** Nothing has to be tuned when a value or a title
+  changes. The cost: the columns shift when rows replace the skeletons, and when the filter changes.
+  Rejected: a fixed share for each column, which wrapped values that had room elsewhere.
+- **Only the Name tag wraps.** It can be a whole sentence. The other values are short, and a tag broken
+  over several lines looks wrong.
 - **A row carries only what the columns show.** Of the **Review** it says only whether there is one.
 
 ## Scenarios
@@ -68,6 +81,8 @@ Expected: 12 rows. The dropdown reads "All Volumes (12)" and the line "1 - 12 ou
 first row reads vol-0a1b2c3d4e5f60718, orders-db-data, i-0b7e1c9a2d4f58601, 1,000 GiB, 12%, Supported,
 No AutoScaler, Needs review. The footer text is below the table.
 
+Checked by: automated
+
 ### Choosing a filter changes the rows and the result line (T1, T2, T3)
 
 1. Open the page and open the dropdown.
@@ -77,6 +92,8 @@ Expected: the options read "All Volumes (12)", "Supported (4)", "Pending Setup (
 (5)". Then three rows, in this order: logs-archive, the Finance volume, build-cache-eu. The line reads
 "1 - 3 out of 3 volumes".
 
+Checked by: automated
+
 ### The server filters, counts and keeps the order (T2, T6)
 
 1. Request `/api/volumes`, then the same with each eligibility.
@@ -84,11 +101,15 @@ Expected: the options read "All Volumes (12)", "Supported (4)", "Pending Setup (
 Expected: 12, 4, 3 and 5 rows in file order. Every answer has an account total of 12, its own filtered
 total, and the counts 12, 4, 3 and 5.
 
+Checked by: automated
+
 ### A row carries only what the table shows (T6)
 
 1. Request `/api/volumes`.
 
 Expected: no row has samples, tags, eligibility notes, or a review's note, author or date.
+
+Checked by: automated
 
 ### The server rejects an unknown eligibility (T19)
 
@@ -96,12 +117,16 @@ Expected: no row has samples, tags, eligibility notes, or a review's note, autho
 
 Expected: both answer 400 with the code `invalid_value` and the path `["eligibility"]`.
 
+Checked by: automated
+
 ### No volume matches the filter (T4)
 
 1. Open the page with the sample data without its five Unsupported volumes.
 2. Choose Unsupported.
 
 Expected: "No volumes match this view" under the table header, "0 volumes" and "Unsupported (0)".
+
+Checked by: automated
 
 ### The account has no volumes (T5)
 
@@ -111,11 +136,15 @@ Expected: "No volumes match this view" under the table header, "0 volumes" and "
 Expected: before and after choosing, "No volumes in this account" under the table header and "0
 volumes".
 
+Checked by: automated
+
 ### A single result is written in the singular (T3)
 
 1. Open the page with one volume.
 
 Expected: "1 - 1 out of 1 volume".
+
+Checked by: automated
 
 ### Long and missing values are readable (T7, G7)
 
@@ -125,12 +154,24 @@ Expected: "1 - 1 out of 1 volume".
 Expected: the Finance volume's whole name is visible on several lines. vol-0c47e8b15a2d9f630 shows "No
 Name tag" and Utilization "N/A". dev-sandbox-02 shows Instance ID "N/A", without the blue chip.
 
+Checked by: automated
+
+### Only the Name tag wraps (T7, T15)
+
+1. Open the page in an 800 x 900 window.
+
+Expected: in every row, every value except the Name tag is on one line and shown whole.
+
+Checked by: automated
+
 ### A Volume ID can be reached and named by keyboard (T10, T11)
 
 1. Open the page.
 2. Press Tab until vol-0a1b2c3d4e5f60718 has focus.
 
 Expected: it is a button named "vol-0a1b2c3d4e5f60718" with a visible focus outline.
+
+Checked by: automated
 
 ### The info icon repeats the status (T12)
 
@@ -139,29 +180,48 @@ Expected: it is a button named "vol-0a1b2c3d4e5f60718" with a visible focus outl
 
 Expected: both times a tooltip reads "Boot Volume".
 
+Checked by: automated
+
 ### An unknown AutoScale status is shown as it arrives (T12)
 
 1. Open the page with a volume whose AutoScale status is "Something New".
 
 Expected: the row shows "Something New", and its info icon's tooltip reads the same.
 
-### The table fills the window and keeps its header (T13)
+Checked by: automated
 
-1. Open the page in a 1440 x 900 window and scroll the page to its end.
+### A long list fills the rest of the window and keeps its header (T13)
+
+1. Open the page in a 1440 x 900 window.
 2. Scroll the table to its last row.
 
-Expected: after step 1 the dropdown, the header, at least 9 whole rows, the result line and the footer
-are visible together. After step 2 jenkins-agent-root is visible and the header has not moved.
+Expected: after step 1 the page has nothing to scroll. The dropdown, the header, at least one whole
+row, the result line and the footer are visible together, and the table ends at the bottom of the
+page. After step 2 jenkins-agent-root is visible and the header has not moved.
 
-### Changing the filter moves nothing around the table (T14, T16)
+Checked by: automated
 
-1. Open the page in a 1440 x 900 window and scroll the page to its end.
+### A short window scrolls the page instead of squeezing the table (T13)
+
+1. Open the page in a 1440 x 400 window.
+2. Scroll the page to its end.
+
+Expected: the table is 200 px tall. After step 2 the result line and the footer are visible.
+
+Checked by: automated
+
+### A short list makes a short table (T14, T16)
+
+1. Open the page in a 1440 x 1080 window.
 2. Scroll the table to its last row.
 3. Choose Pending Setup.
 4. Choose All Volumes.
 
-Expected: the dropdown and the result line stay where they were on screen. After steps 3 and 4 the
-table starts at its first row.
+Expected: after step 3 the table is as tall as its three rows, with the result line directly below the
+last one. After step 4 the table is as tall as in step 1. The dropdown never moves, and after steps 3
+and 4 the table starts at its first row.
+
+Checked by: automated
 
 ### A narrow window keeps the Volume column in place (T15)
 
@@ -171,11 +231,15 @@ table starts at its first row.
 Expected: Review status is visible, the Volume IDs are still on the left, and the page has not
 scrolled sideways.
 
+Checked by: automated
+
 ### The layout holds at every supported width (T7, T13, T15)
 
 1. Open the page at 800, 1024 and 1440 px wide.
 
 Expected: no text overlaps or is cut off. At 1440 px all seven columns fit without scrolling.
+
+Checked by: agent
 
 ### Decorative controls do nothing (T18)
 
@@ -183,6 +247,8 @@ Expected: no text overlaps or is cut off. At 1440 px all seven columns fit witho
 2. Press Enter on each.
 
 Expected: both can be focused. No request is sent and nothing on the page changes.
+
+Checked by: automated
 
 ### A new filter never shows the old rows (G1, T1, T8)
 
@@ -192,12 +258,18 @@ Expected: both can be focused. No request is sent and nothing on the page change
 Expected: skeleton rows under the header, no old rows, no result line, and the dropdown reads
 "Supported" without a number. Then 4 rows and "Supported (4)".
 
+Checked by: automated
+
 ### A filter visited before appears at once (G1)
 
 1. Open the page, choose Supported and wait for its rows.
-2. Delay all further answers and choose All Volumes.
+2. Choose All Volumes within a minute.
+3. Choose Supported, wait more than a minute, delay all further answers and choose All Volumes.
 
-Expected: 12 rows at once, without a skeleton.
+Expected: after steps 2 and 3, 12 rows at once, without a skeleton. Step 2 sends no request; step 3
+sends one.
+
+Checked by: automated
 
 ### Returning to the tab refreshes the table silently (G2, G3)
 
@@ -207,6 +279,8 @@ Expected: 12 rows at once, without a skeleton.
 
 Expected: the rows stay until the answer arrives. Then jenkins-agent-root reads "Reviewed", and the
 table has not scrolled.
+
+Checked by: automated
 
 ### The table fails to load and recovers (G4, G5, G6, T8)
 
@@ -218,6 +292,8 @@ Expected: during the retries, skeleton rows. After them, "Couldn't load volumes"
 table header, no result line, and a usable dropdown without numbers. The rest of the page works. After
 Retry, skeleton rows and then 12 rows.
 
+Checked by: automated
+
 ### A failed refresh replaces the rows with the error (G2, G5)
 
 1. Open the page and wait for its rows.
@@ -226,11 +302,15 @@ Retry, skeleton rows and then 12 rows.
 
 Expected: the rows stay during the retries. Then "Couldn't load volumes" and Retry replace them.
 
+Checked by: automated
+
 ### Reloading the page returns to All Volumes (G9)
 
 1. Open the page, choose Supported and reload.
 
 Expected: the dropdown reads "All Volumes (12)" and there are 12 rows.
+
+Checked by: automated
 
 ### A crash stays inside the table (G10, G11)
 
@@ -240,3 +320,5 @@ Expected: the dropdown reads "All Volumes (12)" and there are 12 rows.
 
 Expected: "Something went wrong" and Retry replace the table and its dropdown; the rest of the page
 works. After Retry, the dropdown is back on All Volumes and 12 rows load after a skeleton.
+
+Checked by: automated

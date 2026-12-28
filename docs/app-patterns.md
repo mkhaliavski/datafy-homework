@@ -7,7 +7,8 @@ one stat card, the fleet charts or the table. Specs and tests refer to these rul
 
 - **G1** IF the analyst asks for different data (opens a volume, changes the filter or a range), THEN
   the affected area shows skeletons until it arrives, and never shows the old data under the new
-  selection. Exception: data loaded in the last 5 minutes appears at once and is refreshed as in G2.
+  selection. Exception: data shown in the last 5 minutes appears at once. IF it was loaded more than a
+  minute ago, THEN it is also refreshed as in G2; otherwise no request is sent.
 - **G2** IF the same data is refreshed in the background, THEN the current data stays on screen until
   the new data replaces it, and the scroll position does not move. IF the refresh still fails after
   the automatic retries (G4), THEN the old data is replaced by the error of G5.

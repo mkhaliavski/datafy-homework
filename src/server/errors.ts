@@ -1,4 +1,5 @@
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
+import type { ZodError } from 'zod';
 import type { ApiErrorBody } from '../shared/api/apiError.ts';
 
 export const endpointNotFound: RequestHandler<object, ApiErrorBody> = (_request, response) => {
@@ -6,6 +7,14 @@ export const endpointNotFound: RequestHandler<object, ApiErrorBody> = (_request,
     .status(404)
     .json({ error: { code: 'endpoint_not_found', path: [], message: 'No such endpoint' } });
 };
+
+/** Answers 400 with the first problem Zod found in the request's input. */
+export function rejectInput(response: Response<ApiErrorBody>, error: ZodError): void {
+  const [issue] = error.issues;
+  if (!issue) throw error;
+  const path = issue.path.filter((key) => typeof key !== 'symbol');
+  response.status(400).json({ error: { code: issue.code, path, message: issue.message } });
+}
 
 /** The last resort: the details go to the server's console, never to the client. */
 export const unexpectedFault: ErrorRequestHandler<object, ApiErrorBody> = (

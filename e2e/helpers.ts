@@ -26,3 +26,23 @@ export async function skipRetriesUntilVisible(page: Page, result: Locator): Prom
     await expect(result).toBeVisible({ timeout: 50 });
   }).toPass();
 }
+
+/** Holds every answer of one endpoint until `release` is called. */
+export async function delayAnswers(page: Page, url: string | RegExp, json?: unknown) {
+  const { promise, resolve: release } = Promise.withResolvers<void>();
+  await page.route(url, async (route) => {
+    await promise;
+    await (json === undefined ? route.continue() : route.fulfill({ json }));
+  });
+  return release;
+}
+
+/** Makes one endpoint answer 500, and counts the attempts. */
+export async function failAnswers(page: Page, url: string | RegExp) {
+  const attempts = { count: 0 };
+  await page.route(url, async (route) => {
+    attempts.count += 1;
+    await route.fulfill({ status: 500, json: {} });
+  });
+  return attempts;
+}
