@@ -133,6 +133,24 @@
     "notes": "Eligibility notes",
     "tags": "Volume tags",
     "loadError": "Couldn't load volume details",
-    "notFound": "Volume not found"
+    "notFound": "Volume not found",
+    "review": {
+      "title": "Review",
+      "type": "Review",
+      "column": {
+        "type": "Type",
+        "by": "By",
+        "startTime": "Start Time (UTC)"
+      },
+      "note": "Review note",
+      "counter": "{{length}} / {{limit}}",
+      "required": "Review note is required",
+      "tooLong": "Use {{limit}} characters or fewer",
+      "save": "Save review",
+      "saving": "Saving…",
+      "saved": "Review saved",
+      "alreadyReviewed": "This volume has already been reviewed",
+      "saveError": "Couldn't save the review. Try again."
+    }
   }
 }

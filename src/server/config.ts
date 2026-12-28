@@ -12,5 +12,8 @@ export const PAGE_ORIGIN = process.env.PAGE_ORIGIN
 /** Another file can be chosen to demonstrate states such as an empty account. */
 export const VOLUMES_FILE = resolve(projectRoot, process.env.VOLUMES_FILE ?? 'data/volumes.json');
 
+/** The demo account, shown in the top bar. There is no sign-in, so it saves every review. */
+export const ACCOUNT_NAME = 'Automation';
+
 /** The built page, created by `npm run build`. */
 export const PAGE_DIRECTORY = resolve(projectRoot, 'dist');

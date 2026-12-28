@@ -2,12 +2,20 @@ import { useTranslation } from 'react-i18next';
 import { ErrorTile } from '@/components/base/ErrorTile';
 import { isVolumeNotFound, useVolumeDetails } from '@/dal/useVolumeDetails';
 import { EligibilityNotes } from './EligibilityNotes';
+import { SavedReview } from './SavedReview';
 import { VolumeCharts } from './VolumeCharts';
 import { VolumeDetailRows } from './VolumeDetailRows';
 import { VolumeTags } from './VolumeTags';
 
+type VolumeContentProps = {
+  volumeId: string;
+  /** Whether the review was saved a moment ago. `onReviewShown` is called once it has the focus. */
+  isReviewNew: boolean;
+  onReviewShown: () => void;
+};
+
 /** Everything below the title. */
-export function VolumeContent({ volumeId }: { volumeId: string }) {
+export function VolumeContent({ volumeId, isReviewNew, onReviewShown }: VolumeContentProps) {
   const { t } = useTranslation();
   const query = useVolumeDetails(volumeId);
   if (isVolumeNotFound(query.error)) return <ErrorTile message={t('volumeDrawer.notFound')} />;
@@ -27,6 +35,9 @@ export function VolumeContent({ volumeId }: { volumeId: string }) {
         </>
       )}
       <VolumeCharts volumeId={volumeId} />
+      {volume?.review.reviewed && (
+        <SavedReview review={volume.review} isNew={isReviewNew} onShown={onReviewShown} />
+      )}
     </div>
   );
 }
