@@ -78,6 +78,10 @@
     "summary": "{{title}}, {{range}}: latest {{latest}}, lowest {{lowest}}, highest {{highest}}.",
     "summaryEmpty": "{{title}}, {{range}}: no results."
   },
+  "fleetCharts": {
+    "coverage_one": "{{covered}} of {{total}} volume with utilization data",
+    "coverage_other": "{{covered}} of {{total}} volumes with utilization data"
+  },
   "volumesTable": {
     "tab": "Volume Review",
     "viewLabel": "Volume view",

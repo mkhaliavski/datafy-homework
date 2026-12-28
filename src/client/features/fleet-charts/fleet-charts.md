@@ -53,6 +53,8 @@ dropdown on "Last 3 hours". Two charts, "Utilization (%)" and "Usage (GiB)", wit
 "Utilization, last 3 hours: latest 36.1%, lowest 36.1%, highest 36.6%." and "Usage, last 3 hours:
 latest 2,510.8 GiB, lowest 2,510.8 GiB, highest 2,603 GiB."
 
+Checked by: automated
+
 ### The server averages and adds up only the volumes that have a sample (F3, F6)
 
 1. Take three volumes. A has samples at 10:00 (20%, 100 GiB) and 11:00 (30%, 150 GiB), B only at 11:00
@@ -61,6 +63,8 @@ latest 2,510.8 GiB, lowest 2,510.8 GiB, highest 2,603 GiB."
 
 Expected: two points in time order: 10:00 with 20% and 100 GiB, 11:00 with 40% and 200 GiB. The answer
 says 2 of 3 volumes are covered.
+
+Checked by: automated
 
 ### The server returns only the selected range (F3, F4)
 
@@ -71,11 +75,15 @@ says 2 of 3 volumes are covered.
 Expected: 7 points from 09:00 to 12:00, then 48 points from 12:30 the day before to 12:00. The last
 point of both is 36.1% and 2,510.8 GiB. Both cover 9 of 12 volumes.
 
+Checked by: automated
+
 ### The server rejects a missing or unknown range (F11)
 
 1. Request `/api/fleet/utilization` without a range, then with `range=7d`.
 
 Expected: both answer 400 with the code `invalid_value` and the path `["range"]`.
+
+Checked by: automated
 
 ### Changing the range reloads only the charts (F5, F8, G1)
 
@@ -90,6 +98,8 @@ moves. The stat cards stay as they are and send no request. After step 3 the sum
 latest 2,510.8 GiB, lowest 2,288.9 GiB, highest 2,603 GiB." After step 4 the 3-hour charts appear at
 once, without skeletons.
 
+Checked by: automated
+
 ### A slow answer never appears under another range (G1)
 
 1. Open the page, delay the answer for `range=24h`, and choose "Last 24 hours".
@@ -97,12 +107,16 @@ once, without skeletons.
 
 Expected: the dropdown reads "Last 3 hours" and both summaries still say "last 3 hours".
 
+Checked by: automated
+
 ### The filter does not change the charts (F1)
 
 1. Open the page.
 2. Choose Supported in the Volume view dropdown and wait for its 4 rows.
 
 Expected: the note and both summaries are unchanged.
+
+Checked by: automated
 
 ### Times are shown in UTC (G8)
 
@@ -112,6 +126,8 @@ Expected: the note and both summaries are unchanged.
 Expected: both charts say "UTC" once. The axis shows whole UTC hours, such as "09:00". The box beside
 the point shows its UTC date and time, such as "11 Feb, 12:00 UTC", and "36.1%".
 
+Checked by: automated
+
 ### The charts stay side by side in a narrow window (F2)
 
 1. Open the page in a 1440 x 900 window.
@@ -119,6 +135,8 @@ the point shows its UTC date and time, such as "11 Feb, 12:00 UTC", and "36.1%".
 
 Expected: both times the charts are side by side and equally wide, and the page does not scroll
 sideways.
+
+Checked by: automated
 
 ### Samples older than the range leave the charts empty (F6, F7)
 
@@ -128,11 +146,15 @@ sideways.
 Expected: first both charts show "No Results" and the note reads "0 of 12 volumes with utilization
 data". After step 2 both charts show a line and the note reads "9 of 12 volumes with utilization data".
 
+Checked by: automated
+
 ### An empty account has empty charts (F7)
 
 1. Open the page with no volumes.
 
 Expected: both charts show "No Results" and the note reads "0 of 0 volumes with utilization data".
+
+Checked by: automated
 
 ### The charts fail and recover (F8, F9, G4, G5, G6)
 
@@ -145,12 +167,16 @@ with one Retry replaces both charts, and the note is hidden. The title and dropd
 the section has not moved, and the stat cards show 12 and 10. After Retry the skeletons return, then
 the charts and the note.
 
+Checked by: automated
+
 ### Another range can be chosen after a failure (F9)
 
 1. Make only `range=3h` answer 500, open the page and wait for the error.
 2. Choose "Last 24 hours".
 
 Expected: the error disappears, and the charts and note for the last 24 hours load.
+
+Checked by: automated
 
 ### Returning to the tab refreshes the charts silently (F8, G2, G3)
 
@@ -161,6 +187,8 @@ Expected: the error disappears, and the charts and note for the last 24 hours lo
 Expected: the charts and "9 of 12 volumes with utilization data" stay on screen, without skeletons,
 until "8 of 12 volumes with utilization data" replaces the note.
 
+Checked by: automated
+
 ### A failed refresh replaces the charts with the error (F8, F9, G2, G5)
 
 1. Open the page and wait for the charts.
@@ -170,12 +198,16 @@ until "8 of 12 volumes with utilization data" replaces the note.
 Expected: the charts and the note stay during the retries. Then the error with Retry replaces the
 charts, and the note is hidden.
 
+Checked by: automated
+
 ### Reloading the page resets the range (G9)
 
 1. Open the page and choose "Last 24 hours".
 2. Reload the page.
 
 Expected: the dropdown reads "Last 3 hours", and both summaries say "last 3 hours".
+
+Checked by: automated
 
 ### A crash stays inside the section (G10, G11)
 
@@ -185,3 +217,5 @@ Expected: the dropdown reads "Last 3 hours", and both summaries say "last 3 hour
 Expected: after step 1 "Something went wrong" with Retry replaces the whole section, including its title
 and dropdown, and the stat cards still show 12 and 10. After step 2 the section returns on "Last 3
 hours", starting with skeletons.
+
+Checked by: automated

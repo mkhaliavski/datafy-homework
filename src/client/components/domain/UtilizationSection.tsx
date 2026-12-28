@@ -14,23 +14,24 @@ type UtilizationSectionProps = {
   onRetry: () => void;
   range: Range;
   onRangeChange: (range: Range) => void;
-  /** Which volumes the charts cover. */
-  coverageNote?: string;
+  /** Which volumes the charts cover. Null keeps its line empty until the text is known. */
+  coverageNote?: string | null;
   layout: 'side-by-side' | 'stacked';
 };
 
 const LAYOUTS = {
-  'side-by-side': { panels: 'grid grid-cols-2 gap-6', height: 180 },
-  stacked: { panels: 'grid gap-3', height: 160 },
+  'side-by-side': { panels: 'grid grid-cols-2 gap-6', height: 180, errorKeepsHeight: true },
+  stacked: { panels: 'grid gap-3', height: 160, errorKeepsHeight: false },
 };
 
 /** The "Utilization over time" title, its range dropdown and both charts. */
 export function UtilizationSection(props: UtilizationSectionProps) {
   const { samples, hasFailed, onRetry, range, onRangeChange, coverageNote, layout } = props;
   const { t } = useTranslation();
-  const { panels, height } = LAYOUTS[layout];
-  const utilization = samples?.map(({ at, utilizationPct }) => ({ at, value: utilizationPct }));
-  const usage = samples?.map(({ at, usedGiB }) => ({ at, value: usedGiB }));
+  const { panels, height, errorKeepsHeight } = LAYOUTS[layout];
+  const shownSamples = hasFailed ? undefined : samples;
+  const utilization = shownSamples?.map(({ at, utilizationPct }) => ({ at, value: utilizationPct }));
+  const usage = shownSamples?.map(({ at, usedGiB }) => ({ at, value: usedGiB }));
 
   function summarize(
     title: string,
@@ -55,7 +56,9 @@ export function UtilizationSection(props: UtilizationSectionProps) {
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-lg font-medium">{t('utilization.title')}</h2>
-          {coverageNote && <p className="text-xs text-secondary">{coverageNote}</p>}
+          {coverageNote !== undefined && (
+            <p className="min-h-4 text-xs text-secondary">{coverageNote}</p>
+          )}
         </div>
         <Select
           label={t('utilization.rangeLabel')}
@@ -67,32 +70,38 @@ export function UtilizationSection(props: UtilizationSectionProps) {
           onChange={onRangeChange}
         />
       </div>
-      {hasFailed ? (
-        <ErrorTile message={t('utilization.loadError')} onRetry={onRetry} />
-      ) : (
-        <div className={panels}>
-          <ChartPanel
-            title={t('utilization.utilization')}
-            unit="%"
-            points={utilization}
-            lineColor="var(--color-chart-utilization)"
-            height={height}
-            summary={summarize(t('utilization.utilization'), utilization, formatPercent)}
-          />
-          <ChartPanel
-            title={t('utilization.usage')}
-            unit="GiB"
-            points={usage}
-            lineColor="var(--color-chart-usage)"
-            height={height}
-            summary={summarize(
-              t('utilization.usage'),
-              usage,
-              (value) => `${formatNumber(value)} GiB`,
-            )}
-          />
-        </div>
-      )}
+      <div className="relative">
+        {(!hasFailed || errorKeepsHeight) && (
+          // Behind the error, invisible panels hold exactly the space of the charts.
+          <div className={hasFailed ? `invisible ${panels}` : panels}>
+            <ChartPanel
+              title={t('utilization.utilization')}
+              unit="%"
+              points={utilization}
+              lineColor="var(--color-chart-utilization)"
+              height={height}
+              summary={summarize(t('utilization.utilization'), utilization, formatPercent)}
+            />
+            <ChartPanel
+              title={t('utilization.usage')}
+              unit="GiB"
+              points={usage}
+              lineColor="var(--color-chart-usage)"
+              height={height}
+              summary={summarize(
+                t('utilization.usage'),
+                usage,
+                (value) => `${formatNumber(value)} GiB`,
+              )}
+            />
+          </div>
+        )}
+        {hasFailed && (
+          <div className={errorKeepsHeight ? 'absolute inset-0 grid' : undefined}>
+            <ErrorTile message={t('utilization.loadError')} onRetry={onRetry} />
+          </div>
+        )}
+      </div>
     </section>
   );
 }
