@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type Ref, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { VolumeView } from '@shared/api/volumesTable';
 import { Table } from '@/components/base/Table';
@@ -10,16 +10,28 @@ import {
   LONG_LIST_MIN_SPACE,
   SHORT_LIST_MAX_ROWS,
 } from '@/features/volumes-table/consts';
+import type { VolumesTableHandle } from '@/features/volumes-table/VolumesTable';
 import { VolumesTableRows } from './VolumesTableRows';
 import { VolumesToolbar } from './VolumesToolbar';
 
 type VolumesTableContentProps = {
+  ref: Ref<VolumesTableHandle>;
   onOpenVolume: (id: string) => void;
 };
 
-export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) {
+export function VolumesTableContent({ ref, onOpenVolume }: VolumesTableContentProps) {
   const { t } = useTranslation();
   const [view, setView] = useState<VolumeView>('all');
+  const section = useRef<HTMLElement>(null);
+  useImperativeHandle(ref, () => ({
+    focusVolume: (id) => {
+      // Looked up by ID, because a refresh may have replaced the link that was pressed.
+      const link = section.current?.querySelector<HTMLElement>(
+        `[data-volume-id="${CSS.escape(id)}"]`,
+      );
+      (link ?? section.current)?.focus();
+    },
+  }));
   const query = useVolumesTable(view);
   // After a failed refresh the old data still exists, but must not be shown.
   const answer = query.isError ? undefined : query.data;
@@ -28,7 +40,12 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
   const isLong = !hasFailed && (!answer || answer.rows.length > SHORT_LIST_MAX_ROWS);
 
   return (
-    <section className="flex flex-1 flex-col">
+    <section
+      ref={section}
+      tabIndex={-1}
+      aria-label={t('volumesTable.tab')}
+      className="flex flex-1 flex-col"
+    >
       <div className="mb-4 border-b border-shell">
         <button
           type="button"

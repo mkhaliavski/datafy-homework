@@ -1,65 +1,87 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
-import type { PropsWithChildren, ReactNode } from 'react';
+import { type PropsWithChildren, type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TOAST_VIEWPORT_ATTRIBUTE } from '@/libs/toasts/toast';
 import { Button } from './Button';
-
-export type DrawerCloseReason = 'close-button' | 'escape' | 'outside-press';
-
-const CLOSE_REASONS: Partial<Record<Dialog.Root.ChangeEventReason, DrawerCloseReason>> = {
-  'close-press': 'close-button',
-  'escape-key': 'escape',
-  'outside-press': 'outside-press',
-};
 
 type DrawerProps = PropsWithChildren<{
   isOpen: boolean;
   title: ReactNode;
+  /** A line under the title. Both stay in place while the content scrolls. */
+  subtitle?: ReactNode;
   /** Stays in place while the content scrolls. */
   footer?: ReactNode;
-  /** A request to close. The drawer stays open until the caller changes `isOpen`. */
-  onClose: (reason: DrawerCloseReason) => void;
+  /** The X button or Escape was pressed. The drawer stays open until the caller changes `isOpen`. */
+  onClose: () => void;
+  /** Moves the focus to where it belongs on the page. Called when the drawer has slid out. */
+  returnFocus: () => void;
 }>;
 
-/** A side panel that keeps keyboard focus inside, while the page behind it stays clickable. */
-export function Drawer({ isOpen, title, children, footer, onClose }: DrawerProps) {
+/**
+ * A side panel that blocks and dims the page behind it. Keep it rendered while it is closed: one that
+ * is first rendered open does not slide in. Every opening starts with new content at its top.
+ */
+export function Drawer(props: DrawerProps) {
+  const { isOpen, title, subtitle, children, footer, onClose, returnFocus } = props;
   const { t } = useTranslation();
+  const popup = useRef<HTMLDivElement>(null);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  const [openingCount, setOpeningCount] = useState(0);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    // A drawer opened again while it slides out was never removed, so its content must be.
+    if (isOpen) setOpeningCount(openingCount + 1);
+  }
 
-  function handleOpenChange(_open: boolean, details: Dialog.Root.ChangeEventDetails) {
-    details.cancel();
-    const reason = CLOSE_REASONS[details.reason];
-    if (reason && !isOnToast(details.event)) onClose(reason);
+  function handleOpenChangeComplete(open: boolean) {
+    if (open) return;
+    const focused = document.activeElement;
+    // The page can be used while the drawer slides out. Focus that has moved there stays.
+    const isFree = !focused || focused === document.body || popup.current?.contains(focused);
+    if (isFree) returnFocus();
   }
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={handleOpenChange} modal="trap-focus">
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      onOpenChangeComplete={handleOpenChangeComplete}
+      disablePointerDismissal
+    >
       <Dialog.Portal>
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-10 flex w-[428px] flex-col border-l border-shell bg-surface shadow-card outline-none">
-          <div className="flex items-start justify-between gap-3 px-6 pt-5 pb-3">
-            <Dialog.Title className="font-heading text-[22px] font-semibold wrap-anywhere">
-              {title}
-            </Dialog.Title>
-            <Dialog.Close
-              render={
-                <Button variant="icon" label={t('common.close')}>
-                  <X aria-hidden className="size-5" />
-                </Button>
-              }
-            />
+        <Dialog.Backdrop className="fixed inset-0 z-10 bg-main/30 transition-opacity duration-200 data-ending-style:pointer-events-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+        <Dialog.Popup
+          ref={popup}
+          initialFocus={popup}
+          finalFocus={false}
+          className="fixed inset-y-0 right-0 z-10 flex w-[428px] flex-col bg-surface shadow-card outline-none transition-transform duration-200 data-ending-style:translate-x-full data-starting-style:translate-x-full motion-reduce:transition-none"
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-shell px-6 pt-5 pb-4">
+            <div className="min-w-0 flex-1">
+              <Dialog.Title className="font-heading text-[22px] font-semibold wrap-anywhere">
+                {title}
+              </Dialog.Title>
+              {subtitle}
+            </div>
+            {/* Moved by the button's own padding, so that the X itself lines up with the content. */}
+            <div className="-mr-2 flex">
+              <Dialog.Close
+                render={
+                  <Button variant="icon" label={t('common.close')}>
+                    <X aria-hidden className="size-5" />
+                  </Button>
+                }
+              />
+            </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">{children}</div>
+          <div key={openingCount} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-3 pb-6">
+            {children}
+          </div>
           {footer && <div className="border-t border-shell px-6 py-4">{footer}</div>}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
-  );
-}
-
-/** Toasts sit outside the drawer, but clicking one is not a request to close it. */
-function isOnToast(event: Event): boolean {
-  return (
-    event.target instanceof Element &&
-    event.target.closest(`[${TOAST_VIEWPORT_ATTRIBUTE}]`) !== null
   );
 }

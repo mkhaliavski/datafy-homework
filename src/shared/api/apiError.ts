@@ -12,3 +12,6 @@ export const apiErrorSchema = z.object({
   }),
 });
 export type ApiErrorBody = z.infer<typeof apiErrorSchema>;
+
+/** The `code` when no volume has the requested ID. The page shows it differently from a failure. */
+export const VOLUME_NOT_FOUND = 'volume_not_found';

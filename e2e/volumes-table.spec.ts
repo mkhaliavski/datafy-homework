@@ -4,9 +4,11 @@ import { expect, test } from './fixtures.ts';
 import {
   delayAnswers,
   failAnswers,
+  getBox,
   leaveTab,
   returnToTab,
   skipRetriesUntilVisible,
+  tabTo,
 } from './helpers.ts';
 
 const ALL = /\/api\/volumes$/;
@@ -53,19 +55,6 @@ const getPageOverflow = (page: Page) =>
   page.getByRole('main').evaluate((node) => node.scrollHeight - node.clientHeight);
 
 const getScrollTop = (area: Locator) => area.evaluate((element) => element.scrollTop);
-
-async function getBox(element: Locator) {
-  const box = await element.boundingBox();
-  if (!box) throw new Error('The element is not on screen');
-  return box;
-}
-
-async function tabTo(page: Page, target: Locator) {
-  await expect(async () => {
-    await page.keyboard.press('Tab');
-    await expect(target).toBeFocused({ timeout: 50 });
-  }).toPass({ intervals: [0] });
-}
 
 test('The table lists every volume', async ({ page }) => {
   await page.goto('/fleet');
