@@ -1,5 +1,5 @@
 import type { VolumeCount } from '../shared/api/stats.ts';
-import type { Volume } from '../shared/models/volume.ts';
+import type { Volume } from './models/volume.ts';
 
 export function countVolumes(volumes: readonly Volume[]): VolumeCount {
   return { count: volumes.length };

@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { expect, test } from 'vitest';
-import type { Volume } from '../shared/models/volume.ts';
+import type { Volume } from './models/volume.ts';
 import { createApp } from './createApp.ts';
 import { TEST_NOW, testVolumes } from './testVolumes.ts';
 

@@ -2,7 +2,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import { createApiRouter } from './apiRouter.ts';
 import { endpointNotFound, unexpectedFault } from './errors.ts';
-import type { Volume } from '../shared/models/volume.ts';
+import type { Volume } from './models/volume.ts';
 import { createVolumeStore } from './volumeStore.ts';
 
 type AppOptions = {

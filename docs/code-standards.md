@@ -10,6 +10,7 @@ src/
     models/             what things are: volume, review
     api/                what requests and answers look like: ranges, errors
   server/             createApp (the API), servePage, routes, volume store, calculations
+    models/             what only the server holds: the complete volume
   client/
     index.tsx         providers and routes
     styles.css        design tokens
@@ -47,7 +48,8 @@ because Node runs them without a build and does not know these aliases.
   library's types.
 - No `any` and no type casts. Parse unknown data with Zod instead.
 - When data has a Zod schema, take its type from the schema with `z.infer`. Never write both by hand.
-  Derive what an endpoint sends from the model with `Pick` or `Omit`.
+- `shared/` holds only what crosses the API. Derive a smaller answer from the shared volume details
+  with `Pick` or `Omit`; the server's own model extends them.
 - The server and `shared/` run without a build, so their imports name the `.ts` file.
 
 ## React
@@ -79,7 +81,8 @@ because Node runs them without a build and does not know these aliases.
 
 ## Components
 
-A component belongs in `components/` once two places use it; until then it stays in its feature.
+A component belongs in `components/` once two places use it; until then it stays in its feature. A
+generic building block, such as a table or a drawer, goes in `components/base` from its first use.
 Neither `base` nor `domain` fetches data. Use what exists before writing another:
 
 | For | Use |
@@ -88,6 +91,7 @@ Neither `base` nor `domain` fetches data. Use what exists before writing another
 | Choosing one of a few options | `Select` |
 | A short coloured label | `Badge`, or `EligibilityBadge` for eligibility |
 | Amount with a unit | `ValueWithUnit` |
+| Rows and columns | `Table` |
 | Loading / failed or crashed / empty | `Skeleton` / `ErrorTile` / `EmptyMessage` |
 | Explaining an icon | `Tooltip`. Charts have their own |
 | The result of a mutation, successful or failed | `showToast` |
@@ -110,8 +114,9 @@ keyboard reaches and that does nothing.
 - Only the tokens in `styles.css` exist; Tailwind's own colours, radii and shadows are removed. A new
   value needs a token named by its purpose.
 - The page fits windows from 800 px wide. Below that it scrolls sideways.
-- Volume data always wraps, mid-word if needed (`wrap-anywhere`), and is never cut off. Single-line
-  controls end in an ellipsis (`truncate`).
+- Volume data is never cut off. Long text wraps, mid-word if needed (`wrap-anywhere`). A table's cells
+  and a `Badge` stay on one line instead: a table scrolls sideways, and a `Badge` needs a space that
+  fits its text. Single-line controls end in an ellipsis (`truncate`).
 - Keep the global `:focus-visible` outline on every control.
 - Use `libs/format` for every number and date: at most one decimal, thousands separators, UTC dates
   such as "11 Feb 2026".

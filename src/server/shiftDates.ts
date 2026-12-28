@@ -1,4 +1,4 @@
-import type { Volume } from '../shared/models/volume.ts';
+import type { Volume } from './models/volume.ts';
 
 /**
  * Moves every date by the same amount, so that the most recent one becomes `now` and the

@@ -1,6 +1,6 @@
 import { shiftDates } from './shiftDates.ts';
 import { VOLUMES_FILE } from './config.ts';
-import type { Volume } from '../shared/models/volume.ts';
+import type { Volume } from './models/volume.ts';
 import { readVolumesFile } from './volumesFile.ts';
 
 /** The time API tests fix the server's clock at. It is the newest sample in the supplied data. */
