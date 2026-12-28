@@ -12,7 +12,7 @@ type TooltipProps = {
 export function Tooltip({ label, trigger, text }: TooltipProps) {
   return (
     <Popover.Root>
-      <Popover.Trigger openOnHover delay={200} aria-label={label} className="rounded-badge">
+      <Popover.Trigger openOnHover delay={200} aria-label={label} className="flex rounded-badge">
         {trigger}
       </Popover.Trigger>
       <Popover.Portal>

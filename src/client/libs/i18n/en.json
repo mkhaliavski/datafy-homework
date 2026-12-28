@@ -22,6 +22,7 @@
     "retry": "Retry",
     "close": "Close",
     "notAvailable": "N/A",
+    "noNameTag": "No Name tag",
     "noResults": "No Results",
     "crash": "Something went wrong",
     "notifications": "Notifications"
@@ -97,7 +98,6 @@
       "autoscaleStatus": "AutoScale status",
       "reviewStatus": "Review status"
     },
-    "noNameTag": "No Name tag",
     "result_zero": "0 volumes",
     "result_one": "1 - {{total}} out of {{total}} volume",
     "result_other": "1 - {{total}} out of {{total}} volumes",
@@ -105,5 +105,34 @@
     "noMatch": "No volumes match this view",
     "emptyAccount": "No volumes in this account",
     "loadError": "Couldn't load volumes"
+  },
+  "volumeDrawer": {
+    "label": {
+      "volumeId": "Volume ID",
+      "instanceId": "Instance ID",
+      "region": "Region",
+      "volumeType": "Volume Type",
+      "state": "State",
+      "lastAttached": "Last attached (UTC)",
+      "utilization": "Utilization",
+      "used": "Used",
+      "currentSize": "Current Size",
+      "originalSize": "Original Size",
+      "iops": "IOPS",
+      "throughput": "Throughput",
+      "cluster": "Cluster",
+      "nodeGroup": "Node Group",
+      "eligibility": "Eligibility",
+      "autoscaleStatus": "AutoScale status",
+      "reviewStatus": "Review status"
+    },
+    "state": {
+      "in-use": "in-use",
+      "available": "available"
+    },
+    "notes": "Eligibility notes",
+    "tags": "Volume tags",
+    "loadError": "Couldn't load volume details",
+    "notFound": "Volume not found"
   }
 }

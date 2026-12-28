@@ -1,9 +1,10 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { testVolumes } from '../src/server/tests/testVolumes.ts';
 import { expect, test } from './fixtures.ts';
 import {
   delayAnswers,
   failAnswers,
+  getBox,
   leaveTab,
   returnToTab,
   skipRetriesUntilVisible,
@@ -71,12 +72,6 @@ async function expectStatCards(page: Page) {
 async function chooseRange(page: Page, name: string) {
   await findSection(page).dropdown.click();
   await page.getByRole('option', { name }).click();
-}
-
-async function getBox(element: Locator) {
-  const box = await element.boundingBox();
-  if (!box) throw new Error('The element is not on screen');
-  return box;
 }
 
 test("The charts summarise the fleet's last 3 hours", async ({ page }) => {

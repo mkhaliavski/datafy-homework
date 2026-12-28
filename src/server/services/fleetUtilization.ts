@@ -2,9 +2,7 @@ import type { FleetUtilizationAnswer } from '../../shared/api/fleetUtilization.t
 import type { Range } from '../../shared/api/range.ts';
 import type { UtilizationSample } from '../../shared/models/volume.ts';
 import type { Volume } from '../models/volume.ts';
-
-const HOUR_MS = 60 * 60 * 1000;
-const RANGE_MS: Record<Range, number> = { '3h': 3 * HOUR_MS, '24h': 24 * HOUR_MS };
+import { selectSamples } from './selectSamples.ts';
 
 export function buildFleetUtilization(
   volumes: readonly Volume[],
@@ -23,20 +21,6 @@ export function buildFleetUtilization(
     coveredVolumes: histories.length,
     totalVolumes: volumes.length,
   };
-}
-
-/** The samples in the range that ends at `now`, including both of its ends. */
-function selectSamples(
-  samples: readonly UtilizationSample[],
-  range: Range,
-  now: Date,
-): UtilizationSample[] {
-  const end = now.getTime();
-  const start = end - RANGE_MS[range];
-  return samples.filter(({ at }) => {
-    const time = Date.parse(at);
-    return time >= start && time <= end;
-  });
 }
 
 function combineSamples(time: number, samples: readonly UtilizationSample[]): UtilizationSample {

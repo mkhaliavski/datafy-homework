@@ -46,3 +46,17 @@ export async function failAnswers(page: Page, url: string | RegExp) {
   });
   return attempts;
 }
+
+export async function getBox(element: Locator) {
+  const box = await element.boundingBox();
+  if (!box) throw new Error('The element is not on screen');
+  return box;
+}
+
+/** Presses Tab until `target` has the focus. */
+export async function tabTo(page: Page, target: Locator) {
+  await expect(async () => {
+    await page.keyboard.press('Tab');
+    await expect(target).toBeFocused({ timeout: 50 });
+  }).toPass({ intervals: [0] });
+}

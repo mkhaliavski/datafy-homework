@@ -1,7 +1,7 @@
 import { Toast } from '@base-ui/react/toast';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { TOAST_DURATION_MS, TOAST_VIEWPORT_ATTRIBUTE, toastManager } from '@/libs/toasts/toast';
+import { TOAST_DURATION_MS, toastManager } from '@/libs/toasts/toast';
 import { Button } from './Button';
 
 /** Rendered once for the whole app. Call `showToast` to add one. */
@@ -11,7 +11,6 @@ export function Toasts() {
     <Toast.Provider toastManager={toastManager} timeout={TOAST_DURATION_MS}>
       <Toast.Portal>
         <Toast.Viewport
-          {...{ [TOAST_VIEWPORT_ATTRIBUTE]: '' }}
           aria-label={t('common.notifications')}
           // Just left of the 428 px drawer, so that Save is never covered.
           className="fixed right-[452px] bottom-6 z-30 flex w-80 flex-col gap-3"

@@ -20,16 +20,16 @@ type UtilizationSectionProps = {
 };
 
 const LAYOUTS = {
-  // With its heading, padding and border, each panel is 180 px tall.
-  'side-by-side': { panels: 'grid grid-cols-2 gap-6', height: 113, errorKeepsHeight: true },
-  stacked: { panels: 'grid gap-3', height: 160, errorKeepsHeight: false },
+  // With its heading, padding and border, each panel is 180 px tall, or 160 px when stacked.
+  'side-by-side': { panels: 'grid grid-cols-2 gap-6', height: 113 },
+  stacked: { panels: 'grid gap-3', height: 93 },
 };
 
 /** The "Utilization over time" title, its range dropdown and both charts. */
 export function UtilizationSection(props: UtilizationSectionProps) {
   const { samples, hasFailed, onRetry, range, onRangeChange, coverageNote, layout } = props;
   const { t } = useTranslation();
-  const { panels, height, errorKeepsHeight } = LAYOUTS[layout];
+  const { panels, height } = LAYOUTS[layout];
   const shownSamples = hasFailed ? undefined : samples;
   const utilization = shownSamples?.map(({ at, utilizationPct }) => ({ at, value: utilizationPct }));
   const usage = shownSamples?.map(({ at, usedGiB }) => ({ at, value: usedGiB }));
@@ -54,7 +54,7 @@ export function UtilizationSection(props: UtilizationSectionProps) {
 
   return (
     <section>
-      <div className="mb-3 flex items-start justify-between gap-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-lg font-medium">{t('utilization.title')}</h2>
           {coverageNote !== undefined && (
@@ -72,33 +72,31 @@ export function UtilizationSection(props: UtilizationSectionProps) {
         />
       </div>
       <div className="relative">
-        {(!hasFailed || errorKeepsHeight) && (
-          // Behind the error, invisible panels hold exactly the space of the charts.
-          <div className={hasFailed ? `invisible ${panels}` : panels}>
-            <ChartPanel
-              title={t('utilization.utilization')}
-              unit="%"
-              points={utilization}
-              lineColor="var(--color-chart-utilization)"
-              height={height}
-              summary={summarize(t('utilization.utilization'), utilization, formatPercent)}
-            />
-            <ChartPanel
-              title={t('utilization.usage')}
-              unit="GiB"
-              points={usage}
-              lineColor="var(--color-chart-usage)"
-              height={height}
-              summary={summarize(
-                t('utilization.usage'),
-                usage,
-                (value) => `${formatNumber(value)} GiB`,
-              )}
-            />
-          </div>
-        )}
+        {/* Behind the error, invisible panels hold exactly the space of the charts. */}
+        <div className={hasFailed ? `invisible ${panels}` : panels}>
+          <ChartPanel
+            title={t('utilization.utilization')}
+            unit="%"
+            points={utilization}
+            lineColor="var(--color-chart-utilization)"
+            height={height}
+            summary={summarize(t('utilization.utilization'), utilization, formatPercent)}
+          />
+          <ChartPanel
+            title={t('utilization.usage')}
+            unit="GiB"
+            points={usage}
+            lineColor="var(--color-chart-usage)"
+            height={height}
+            summary={summarize(
+              t('utilization.usage'),
+              usage,
+              (value) => `${formatNumber(value)} GiB`,
+            )}
+          />
+        </div>
         {hasFailed && (
-          <div className={errorKeepsHeight ? 'absolute inset-0 grid' : undefined}>
+          <div className="absolute inset-0 grid">
             <ErrorTile message={t('utilization.loadError')} onRetry={onRetry} />
           </div>
         )}

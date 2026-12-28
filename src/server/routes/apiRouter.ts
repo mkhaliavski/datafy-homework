@@ -15,5 +15,7 @@ export function createApiRouter(repository: VolumeRepository): Router {
   router.get('/stats/needs-review', stats.getNeedsReview);
   router.get('/fleet/utilization', fleet.getUtilization);
   router.get('/volumes', volumes.getTable);
+  router.get('/volumes/:id', volumes.getDetails);
+  router.get('/volumes/:id/utilization', volumes.getUtilization);
   return router;
 }

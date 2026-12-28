@@ -21,12 +21,12 @@ export function VolumeRow({ volume, onOpen }: VolumeRowProps) {
   return (
     <Table.Row minHeight={ROW_MIN_HEIGHT}>
       <Table.Cell isPinned>
-        <Button variant="link" onClick={() => onOpen(id)}>
+        <Button variant="link" data-volume-id={id} onClick={() => onOpen(id)}>
           {id}
         </Button>
         {/* A long name wraps at the width that the other content gives this column. */}
         {name === null ? (
-          <p className="text-xs font-normal text-secondary">{t('volumesTable.noNameTag')}</p>
+          <p className="text-xs font-normal text-secondary">{t('common.noNameTag')}</p>
         ) : (
           <p className="text-xs font-normal wrap-anywhere whitespace-normal contain-inline-size">{name}</p>
         )}

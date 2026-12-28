@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import type { ZodError } from 'zod';
-import type { ApiErrorBody } from '../../shared/api/apiError.ts';
+import { type ApiErrorBody, VOLUME_NOT_FOUND } from '../../shared/api/apiError.ts';
 
 export const endpointNotFound: RequestHandler<object, ApiErrorBody> = (_request, response) => {
   response
@@ -14,6 +14,12 @@ export function rejectInput(response: Response<ApiErrorBody>, error: ZodError): 
   if (!issue) throw error;
   const path = issue.path.filter((key) => typeof key !== 'symbol');
   response.status(400).json({ error: { code: issue.code, path, message: issue.message } });
+}
+
+export function volumeNotFound(response: Response<ApiErrorBody>): void {
+  response
+    .status(404)
+    .json({ error: { code: VOLUME_NOT_FOUND, path: [], message: 'No such volume' } });
 }
 
 /** The last resort: the details go to the server's console, never to the client. */
