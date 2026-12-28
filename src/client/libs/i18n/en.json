@@ -51,6 +51,33 @@
     "reviewed": "Reviewed",
     "needsReview": "Needs review"
   },
+  "volume": {
+    "label": {
+      "volumeId": "Volume ID",
+      "instanceId": "Instance ID",
+      "region": "Region",
+      "volumeType": "Volume Type",
+      "state": "State",
+      "lastAttached": "Last attached (UTC)",
+      "utilization": "Utilization",
+      "used": "Used",
+      "currentSize": "Current Size",
+      "originalSize": "Original Size",
+      "iops": "IOPS",
+      "throughput": "Throughput",
+      "cluster": "Cluster",
+      "nodeGroup": "Node Group",
+      "eligibility": "Eligibility",
+      "autoscaleStatus": "AutoScale status",
+      "reviewStatus": "Review status"
+    },
+    "state": {
+      "in-use": "in-use",
+      "available": "available"
+    },
+    "loadError": "Couldn't load volume details",
+    "notFound": "Volume not found"
+  },
   "statCards": {
     "totalVolumes": {
       "title": "Total volumes",
@@ -104,36 +131,19 @@
     "footer": "Reviews don't change a volume's eligibility or AutoScale status, and change nothing in AWS.",
     "noMatch": "No volumes match this view",
     "emptyAccount": "No volumes in this account",
-    "loadError": "Couldn't load volumes"
+    "loadError": "Couldn't load volumes",
+    "compare": {
+      "start": "Compare volumes",
+      "ticked": "{{ticked}} of {{limit}} selected",
+      "cancel": "Cancel",
+      "submit": "Compare",
+      "column": "Select",
+      "select": "Select {{id}}"
+    }
   },
   "volumeDrawer": {
-    "label": {
-      "volumeId": "Volume ID",
-      "instanceId": "Instance ID",
-      "region": "Region",
-      "volumeType": "Volume Type",
-      "state": "State",
-      "lastAttached": "Last attached (UTC)",
-      "utilization": "Utilization",
-      "used": "Used",
-      "currentSize": "Current Size",
-      "originalSize": "Original Size",
-      "iops": "IOPS",
-      "throughput": "Throughput",
-      "cluster": "Cluster",
-      "nodeGroup": "Node Group",
-      "eligibility": "Eligibility",
-      "autoscaleStatus": "AutoScale status",
-      "reviewStatus": "Review status"
-    },
-    "state": {
-      "in-use": "in-use",
-      "available": "available"
-    },
     "notes": "Eligibility notes",
     "tags": "Volume tags",
-    "loadError": "Couldn't load volume details",
-    "notFound": "Volume not found",
     "review": {
       "title": "Review",
       "type": "Review",
@@ -152,5 +162,10 @@
       "alreadyReviewed": "This volume has already been reviewed",
       "saveError": "Couldn't save the review. Try again."
     }
+  },
+  "volumeComparison": {
+    "title": "Compare volumes",
+    "differ": "Highlighted rows differ",
+    "different": "Different"
   }
 }

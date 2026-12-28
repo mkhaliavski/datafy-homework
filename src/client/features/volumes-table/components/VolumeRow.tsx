@@ -2,25 +2,42 @@ import { useTranslation } from 'react-i18next';
 import type { VolumeTableRow } from '@shared/api/volumesTable';
 import { Badge } from '@/components/base/Badge';
 import { Button } from '@/components/base/Button';
+import { Checkbox } from '@/components/base/Checkbox';
 import { Table } from '@/components/base/Table';
 import { ValueWithUnit } from '@/components/base/ValueWithUnit';
 import { AutoscaleStatus } from '@/components/domain/AutoscaleStatus';
 import { EligibilityBadge } from '@/components/domain/EligibilityBadge';
 import { ReviewStatus } from '@/components/domain/ReviewStatus';
 import { formatPercent } from '@/libs/format/format';
-import { ROW_MIN_HEIGHT } from '@/features/volumes-table/consts';
+import { CHECKBOX_COLUMN_WIDTH, ROW_MIN_HEIGHT } from '@/features/volumes-table/consts';
+import type { RowSelection } from '@/features/volumes-table/hooks/useCompareMode';
 
 type VolumeRowProps = {
   volume: VolumeTableRow;
+  /** Only in compare mode, when the row has a checkbox. */
+  selection: RowSelection | undefined;
   onOpen: (id: string) => void;
 };
 
-export function VolumeRow({ volume, onOpen }: VolumeRowProps) {
+export function VolumeRow({ volume, selection, onOpen }: VolumeRowProps) {
   const { t } = useTranslation();
   const { id, name, instanceId, currentSizeGiB, utilizationPct } = volume;
   return (
-    <Table.Row minHeight={ROW_MIN_HEIGHT}>
-      <Table.Cell isPinned>
+    <Table.Row
+      minHeight={ROW_MIN_HEIGHT}
+      onClick={selection?.isDisabled ? undefined : selection?.onToggle}
+    >
+      {selection && (
+        <Table.Cell isPinned>
+          <Checkbox
+            label={t('volumesTable.compare.select', { id })}
+            isChecked={selection.isTicked}
+            isDisabled={selection.isDisabled}
+            onChange={selection.onToggle}
+          />
+        </Table.Cell>
+      )}
+      <Table.Cell isPinned pinOffset={selection && CHECKBOX_COLUMN_WIDTH}>
         <Button variant="link" data-volume-id={id} onClick={() => onOpen(id)}>
           {id}
         </Button>

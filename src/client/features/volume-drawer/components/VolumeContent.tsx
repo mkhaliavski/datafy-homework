@@ -18,7 +18,7 @@ type VolumeContentProps = {
 export function VolumeContent({ volumeId, isReviewNew, onReviewShown }: VolumeContentProps) {
   const { t } = useTranslation();
   const query = useVolumeDetails(volumeId);
-  if (isVolumeNotFound(query.error)) return <ErrorTile message={t('volumeDrawer.notFound')} />;
+  if (isVolumeNotFound(query.error)) return <ErrorTile message={t('volume.notFound')} />;
 
   // After a failed refresh the old data still exists, but must not be shown.
   const volume = query.isError ? undefined : query.data;
@@ -26,7 +26,7 @@ export function VolumeContent({ volumeId, isReviewNew, onReviewShown }: VolumeCo
   return (
     <div className="flex flex-col gap-8">
       {hasFailed ? (
-        <ErrorTile message={t('volumeDrawer.loadError')} onRetry={() => void query.refetch()} />
+        <ErrorTile message={t('volume.loadError')} onRetry={() => void query.refetch()} />
       ) : (
         <>
           <VolumeDetailRows volume={volume} />

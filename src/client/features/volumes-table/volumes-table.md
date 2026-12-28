@@ -1,9 +1,9 @@
 # Volumes table
 
 The main list on the fleet page. A storage analyst narrows the account's volumes by **Eligibility**,
-compares them in a table and picks one to inspect. The feature covers the "Volume Review" tab, the
-Volume view dropdown, the Filters button, the table, the result line and the footer. It uses
-`GET /api/volumes?eligibility=`.
+compares them in a table and picks one to inspect, or two for a **Comparison**. The feature covers the
+"Volume Review" tab, the Volume view dropdown, the Filters button, the table, the result line, the footer
+and **Compare mode**. It uses `GET /api/volumes?eligibility=`.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   other value stays on one line and is shown whole.
 - **T8** IF the table is loading or has failed, THEN the result line is hidden.
 - **T9** The columns are Volume, Instance ID, Current Size, Utilization, Eligibility, AutoScale status
-  and Review status.
+  and Review status. In **Compare mode** a column of checkboxes stands before them.
 - **T10** The Volume column shows the Volume ID as a link, with the Name tag beneath it.
 - **T11** IF the analyst activates a Volume ID, by mouse or keyboard, THEN that volume is the one to
   open. What opens is outside this feature.
@@ -40,7 +40,9 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 - **T15** The table takes the full width of the page. Its columns take 24, 15, 11, 10, 13, 15 and 12% of
   it, in the order of T9, but each is at least as wide as its content.
   IF the window is too narrow for that, THEN the columns scroll sideways inside the table while the
-  Volume column stays in place. The page itself does not scroll sideways.
+  Volume column stays in place. The page itself does not scroll sideways. In **Compare mode** the
+  checkbox column is about 44 px wide and stays in place too, and the other seven columns share the rest
+  of the width in the same proportions.
 - **T16** IF the filter changes, THEN the table starts at its first row.
 - **T17** The footer reads "Reviews don't change a volume's eligibility or AutoScale status, and
   change nothing in AWS."
@@ -49,6 +51,28 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 - **T19** IF a request asks for an eligibility that does not exist, THEN the server rejects it.
 - **T20** IF the table is loading, THEN it shows five skeleton rows, and the page keeps the height that a
   long list needs until the answer arrives.
+
+Compare mode:
+
+- **T21** A "Compare volumes" button stands to the left of Filters. IF it is pressed, THEN **Compare
+  mode** starts with nothing ticked, and the filter stays. IF the table is loading or has failed, or the
+  account has fewer than two volumes, THEN the button is disabled.
+- **T22** In **Compare mode** the button is replaced by a count, such as "1 of 2 selected", and the buttons
+  "Cancel" and "Compare". "Compare" is disabled until two volumes are ticked. Filters stays.
+- **T23** IF the analyst clicks a row or its checkbox, or presses Space on the checkbox, THEN the volume is
+  ticked, or unticked if it was ticked. The Volume ID still opens its volume (T11) and the info icon still
+  shows its tooltip (T12); neither changes a tick.
+- **T24** IF two volumes are ticked, THEN every other checkbox is disabled, and clicking those rows does
+  nothing, until one is unticked.
+- **T25** Ticks stay when the filter changes, even if it hides the volume, when the table refreshes or
+  fails to load, and when a volume is opened and closed. The count includes hidden volumes.
+- **T26** IF "Compare" is pressed, THEN the two volumes are the ones to compare, in the order in which they
+  were ticked. What opens is outside this feature.
+- **T27** **Compare mode** ends, and every tick is cleared, when "Cancel" is pressed, when the
+  **Comparison** closes, and when the table is reset after a crash (G11). Escape does not end it.
+- **T28** IF **Compare mode** starts, THEN "Cancel" has the keyboard focus. IF it ends by "Cancel" or by
+  closing the **Comparison**, THEN "Compare volumes" has it, or the table if that button is disabled.
+- **T29** A ticked checkbox is navy with a white check mark. The rest of its row looks as before.
 
 ## Decisions
 
@@ -86,6 +110,21 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   has several words. The other values are short, and an ID or a tag broken over several lines looks
   wrong.
 - **A row carries only what the columns show.** Of the **Review** it says only whether there is one.
+
+- **Checkboxes appear only in Compare mode.** The normal table keeps exactly the design's seven columns.
+  Rejected: checkboxes that are always there, which change the design's table for a task done now and
+  then; and choosing the second volume from the drawer, which blocks the table.
+- **A third volume cannot be ticked.** Rejected: letting it replace the first one, because a tick would
+  disappear without the analyst asking for it.
+- **Ticks survive the filter.** So a Supported volume can be compared with an Unsupported one. The cost: a
+  hidden volume can be unticked only after changing the filter back. The count keeps it from being
+  forgotten, and "Cancel" clears everything.
+- **Closing the Comparison ends Compare mode.** The table is back to normal without another step. The cost:
+  comparing the next pair starts from nothing.
+- **Only the checkbox shows the selected state.** The design's selected state is navy with white text. On a
+  whole row it would need new colours for the links, badges and Review status.
+- **The checkbox and the Volume column both stay in place.** Otherwise a tick would stand beside "36%"
+  without its volume.
 
 ## Scenarios
 
@@ -366,5 +405,179 @@ Checked by: automated
 
 Expected: "Something went wrong" and Retry replace the table and its dropdown; the rest of the page
 works. After Retry, the dropdown is back on All Volumes and 12 rows load after a skeleton.
+
+Checked by: automated
+
+### Compare mode replaces the button and adds checkboxes (T9, T21, T22, T28)
+
+1. Open the page and choose Supported.
+2. Press "Compare volumes".
+3. Press "Cancel".
+
+Expected: before step 2 there are no checkboxes, and "Compare volumes" is directly left of Filters. After
+step 2 it is gone. "0 of 2 selected", "Cancel" with the focus, a disabled "Compare" and Filters are there,
+the filter is still Supported, and each of the 4 rows starts with an empty checkbox named after its Volume
+ID. After step 3 the seven columns and "Compare volumes", now with the focus, are back.
+
+Checked by: automated
+
+### Clicking a row ticks and unticks it (T22, T23, T29)
+
+1. Open the page and press "Compare volumes".
+2. Click the Current Size of orders-db-data.
+3. Click the checkbox of ml-training-cache.
+4. Click the Current Size of orders-db-data again.
+
+Expected: after step 2 its checkbox is ticked, navy with a white check mark, the rest of the row looks as
+before, and the line reads "1 of 2 selected". After step 3 it reads "2 of 2 selected" and "Compare" is
+enabled. After step 4 only ml-training-cache is ticked and "Compare" is disabled.
+
+Checked by: automated
+
+### Volumes can be ticked by keyboard (T23)
+
+1. Open the page, press "Compare volumes" and press Tab until the checkbox of orders-db-data has the focus.
+2. Press Space twice.
+
+Expected: the checkbox has a visible focus outline. The first press ticks it and the second unticks it.
+
+Checked by: automated
+
+### The Volume ID and the info icon do not tick a row (T11, T12, T23, T25)
+
+1. Open the page, press "Compare volumes" and tick ml-training-cache.
+2. Press the info icon of orders-db-data.
+3. Click `vol-0a1b2c3d4e5f60718`, then close the drawer.
+
+Expected: step 2 shows the tooltip "No AutoScaler" and step 3 opens the drawer with that volume.
+Afterwards the line still reads "1 of 2 selected" and only ml-training-cache is ticked.
+
+Checked by: automated
+
+### A third volume cannot be ticked (T24)
+
+1. Open the page, press "Compare volumes" and tick orders-db-data and ml-training-cache.
+2. Click the Current Size of staging-redis.
+3. Untick orders-db-data and click the Current Size of staging-redis again.
+
+Expected: after step 1 the other 10 checkboxes are disabled. Step 2 changes nothing. After step 3
+ml-training-cache and staging-redis are ticked.
+
+Checked by: automated
+
+### Ticks survive a filter that hides them (T25)
+
+1. Open the page, press "Compare volumes" and tick orders-db-data.
+2. Choose Unsupported and tick legacy-app-root.
+3. Choose All Volumes.
+
+Expected: after choosing Unsupported the line reads "1 of 2 selected". After ticking legacy-app-root it
+reads "2 of 2 selected" and "Compare" is enabled. After step 3 both volumes are ticked.
+
+Checked by: automated
+
+### The volumes are compared in the order they were ticked (T26)
+
+1. Open the page and press "Compare volumes".
+2. Tick ml-training-cache, then orders-db-data, and press "Compare".
+
+Expected: a **Comparison** opens with ml-training-cache on the left and orders-db-data on the right.
+
+Checked by: automated
+
+### Closing the Comparison ends Compare mode (T27, T28)
+
+1. Open the page, press "Compare volumes", tick two volumes and press "Compare".
+2. Close the **Comparison** with Escape.
+3. Press "Compare volumes".
+
+Expected: after step 2 there are no checkboxes and "Compare volumes" has the focus. After step 3 nothing is
+ticked and the line reads "0 of 2 selected".
+
+Checked by: automated
+
+### Escape does not end Compare mode (T27)
+
+1. Open the page, press "Compare volumes", tick orders-db-data and press Escape.
+
+Expected: orders-db-data is still ticked and the line reads "1 of 2 selected".
+
+Checked by: automated
+
+### Comparing needs a loaded table and two volumes (T21)
+
+1. Delay `/api/volumes` and open the page, then let the answer arrive.
+2. Make `/api/volumes` answer 500, reload, and wait for the automatic retries.
+3. Open the page of an account with one volume.
+
+Expected: "Compare volumes" is disabled while the table loads, enabled once the rows are there, and disabled
+after steps 2 and 3.
+
+Checked by: automated
+
+### Cancelling while the table is loading keeps the focus (T28)
+
+1. Open the page and press "Compare volumes".
+2. Delay the answer for Supported, choose Supported and press "Cancel".
+
+Expected: "Compare volumes" is disabled and the table has the focus.
+
+Checked by: automated
+
+### Ticks survive a failed load (T25, G5, G6)
+
+1. Open the page, press "Compare volumes" and tick orders-db-data.
+2. Make the answer for Supported a 500, choose Supported and wait for the automatic retries.
+3. Let the request succeed and press Retry.
+
+Expected: after step 2 "Couldn't load volumes" with Retry stands under the header, and the line still reads
+"1 of 2 selected". After step 3 skeleton rows and then 4 rows, with orders-db-data ticked.
+
+Checked by: automated
+
+### A silent refresh keeps the ticks (T25, G2, G3)
+
+1. Open the page, press "Compare volumes" and tick orders-db-data.
+2. Leave the browser tab, delay the next answer, and return. Then let it arrive.
+
+Expected: the rows and the tick stay throughout, and the line reads "1 of 2 selected".
+
+Checked by: automated
+
+### Reloading ends Compare mode (G9)
+
+1. Open the page, press "Compare volumes", tick orders-db-data and reload.
+
+Expected: there are no checkboxes, and "Compare volumes" is there.
+
+Checked by: automated
+
+### A crash ends Compare mode (T27, G10, G11)
+
+1. Open the page, press "Compare volumes" and tick orders-db-data.
+2. Make the answer for Supported a 200 with the body `{}` and choose Supported.
+3. Let requests answer normally and press Retry.
+
+Expected: after step 2 "Something went wrong" and Retry replace the table and its toolbar. After step 3 the
+dropdown is on All Volumes, 12 rows load after a skeleton, and there are no checkboxes.
+
+Checked by: automated
+
+### The columns keep their proportions beside the checkboxes (T15)
+
+1. Open the page in a 1440 x 900 window and press "Compare volumes".
+
+Expected: the checkbox column is about 44 px wide. The other columns take 24, 15, 11, 10, 13, 15 and 12% of
+the remaining width.
+
+Checked by: automated
+
+### The checkboxes stay in place beside the Volume column (T15)
+
+1. Open the page in an 800 x 900 window and press "Compare volumes".
+2. Scroll the table sideways to its end.
+
+Expected: Review status is visible. The checkboxes and the whole Volume column are still on the left, without
+covering each other, and the page has not scrolled sideways. The dropdown and all toolbar buttons fit.
 
 Checked by: automated

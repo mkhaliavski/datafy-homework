@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { MouseEvent, PropsWithChildren } from 'react';
 import { tv, type VariantProps } from 'tailwind-variants/lite';
 
 /** As tall as its rows, up to the height of its parent. Holds a `Table.Grid` and, below it, a `Table.Footer`. */
@@ -37,20 +37,32 @@ function Header({ children }: PropsWithChildren) {
 const headerCell = tv({
   base: 'sticky top-0 border-b border-shell bg-surface px-2 py-2.5 text-xs font-medium text-secondary',
   variants: {
-    /** Stays at the left edge while the other columns scroll sideways. For the first column. */
-    isPinned: { true: 'left-0 z-3', false: 'z-2' },
+    /** Stays at the left while the other columns scroll sideways. For the first columns. */
+    isPinned: { true: 'z-3', false: 'z-2' },
   },
   defaultVariants: { isPinned: false },
 });
 
-type HeaderCellProps = PropsWithChildren<VariantProps<typeof headerCell>> & {
-  /** Of the whole column, such as "24%". */
-  width: string;
+type PinOffset = {
+  /** The width of the pinned columns before this one, in pixels. They need a `minWidth`. */
+  pinOffset?: number;
 };
 
-function HeaderCell({ isPinned, width, children }: HeaderCellProps) {
+type HeaderCellProps = PropsWithChildren<VariantProps<typeof headerCell>> &
+  PinOffset & {
+    /** Of the whole column, such as "24%". */
+    width: string;
+    /** In pixels. Otherwise a column may shrink to its content when the table is too wide. */
+    minWidth?: number;
+  };
+
+function HeaderCell({ isPinned, pinOffset = 0, width, minWidth, children }: HeaderCellProps) {
   return (
-    <th scope="col" className={headerCell({ isPinned })} style={{ width }}>
+    <th
+      scope="col"
+      className={headerCell({ isPinned })}
+      style={{ width, minWidth, left: isPinned ? pinOffset : undefined }}
+    >
       {children}
     </th>
   );
@@ -61,23 +73,49 @@ function Body({ children }: PropsWithChildren) {
   return <tbody className="[&>tr:last-child>td]:border-b-0">{children}</tbody>;
 }
 
+type RowProps = PropsWithChildren<{
+  minHeight: number;
+  /** The row was clicked outside its controls. For the mouse only, so a control must do the same. */
+  onClick?: () => void;
+}>;
+
 /** Grows beyond `minHeight` when a value needs more lines. */
-function Row({ minHeight, children }: PropsWithChildren<{ minHeight: number }>) {
-  // A table row treats its height as a minimum.
-  return <tr style={{ height: minHeight }}>{children}</tr>;
+function Row({ minHeight, onClick, children }: RowProps) {
+  function handleClick({ target, currentTarget }: MouseEvent<HTMLTableRowElement>) {
+    // React also passes on clicks in popups that the row opened, which are elsewhere on the page.
+    if (!(target instanceof Element) || !currentTarget.contains(target)) return;
+    if (!target.closest('button, [role=checkbox]')) onClick?.();
+  }
+
+  return (
+    // A table row treats its height as a minimum.
+    <tr
+      style={{ height: minHeight }}
+      className={onClick && 'cursor-pointer'}
+      onClick={onClick && handleClick}
+    >
+      {children}
+    </tr>
+  );
 }
 
 const cell = tv({
   base: 'border-b border-divider bg-surface px-2 py-2 font-medium',
   variants: {
     /** Goes with a pinned header cell. */
-    isPinned: { true: 'sticky left-0 z-1', false: '' },
+    isPinned: { true: 'sticky z-1', false: '' },
   },
   defaultVariants: { isPinned: false },
 });
 
-function Cell({ isPinned, children }: PropsWithChildren<VariantProps<typeof cell>>) {
-  return <td className={cell({ isPinned })}>{children}</td>;
+type CellProps = PropsWithChildren<VariantProps<typeof cell>> & PinOffset;
+
+function Cell({ isPinned, pinOffset = 0, children }: CellProps) {
+  return (
+    <td className={cell({ isPinned })} style={{ left: isPinned ? pinOffset : undefined }}>
+      {children}
+    </td>
+  );
 }
 
 /** An error or empty text instead of rows, centred in the visible width. */

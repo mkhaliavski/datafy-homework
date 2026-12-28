@@ -11,7 +11,7 @@ export function VolumeChartsContent({ volumeId }: { volumeId: string }) {
   const [range, setRange] = useState<Range>(DEFAULT_RANGE);
   const query = useVolumeUtilization(volumeId, range);
   // The details get the same answer and then replace everything, but theirs may arrive later.
-  if (isVolumeNotFound(query.error)) return <ErrorTile message={t('volumeDrawer.notFound')} />;
+  if (isVolumeNotFound(query.error)) return <ErrorTile message={t('volume.notFound')} />;
 
   // After a failed refresh the old data still exists, but must not be shown.
   const answer = query.isError ? undefined : query.data;

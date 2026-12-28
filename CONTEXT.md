@@ -22,6 +22,16 @@ _Avoid_: Usage
 How much of a volume is used, in GiB.
 _Avoid_: Utilization
 
+### Comparing
+
+**Comparison**:
+The details of two volumes shown side by side, without judging either.
+_Avoid_: Score, ranking, match
+
+**Compare mode**:
+The state of the volumes table in which the analyst picks the two volumes for a **Comparison**.
+_Avoid_: Selection mode, edit mode
+
 ### Reviews
 
 **Review**:

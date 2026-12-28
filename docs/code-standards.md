@@ -104,7 +104,9 @@ Neither `base` nor `domain` fetches data. Use what exists before writing another
 | Loading / failed or crashed / empty | `Skeleton` / `ErrorTile` / `EmptyMessage` |
 | Explaining an icon | `Tooltip`. Charts have their own |
 | The result of a mutation, successful or failed | `showToast` |
+| Ticking one of several items | `Checkbox` |
 | A side panel | `Drawer` |
+| A window over the page | `Modal` |
 | Asking before something is lost | `ConfirmDialog` |
 | Charts over time | `UtilizationSection` |
 
