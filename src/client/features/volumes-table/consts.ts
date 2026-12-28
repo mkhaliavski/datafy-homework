@@ -9,6 +9,17 @@ export const COLUMNS = [
   'reviewStatus',
 ] as const;
 
+/** The design's shares of the table's width. */
+export const COLUMN_WIDTHS: Record<(typeof COLUMNS)[number], string> = {
+  volume: '24%',
+  instanceId: '15%',
+  currentSize: '11%',
+  utilization: '10%',
+  eligibility: '13%',
+  autoscaleStatus: '15%',
+  reviewStatus: '12%',
+};
+
 export const ROW_MIN_HEIGHT = 58;
 
 /** A list up to this long is always shown whole; only a longer one scrolls inside the table. */

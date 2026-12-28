@@ -5,6 +5,7 @@ import { Table } from '@/components/base/Table';
 import { useVolumesTable } from '@/dal/useVolumesTable';
 import { formatNumber } from '@/libs/format/format';
 import {
+  COLUMN_WIDTHS,
   COLUMNS,
   LONG_LIST_MIN_SPACE,
   SHORT_LIST_MAX_ROWS,
@@ -32,7 +33,7 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
         <button
           type="button"
           data-decorative
-          className="-mb-px h-10 border-b-2 border-action px-1 font-medium text-action"
+          className="-mb-px h-10 border-b-2 border-action px-1 font-heading font-medium text-action"
         >
           {t('volumesTable.tab')}
         </button>
@@ -49,7 +50,11 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
             <Table.Grid key={view}>
               <Table.Header>
                 {COLUMNS.map((column, index) => (
-                  <Table.HeaderCell key={column} isPinned={index === 0}>
+                  <Table.HeaderCell
+                    key={column}
+                    isPinned={index === 0}
+                    width={COLUMN_WIDTHS[column]}
+                  >
                     {t(`volumesTable.column.${column}`)}
                   </Table.HeaderCell>
                 ))}

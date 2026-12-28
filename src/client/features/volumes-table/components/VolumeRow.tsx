@@ -26,9 +26,9 @@ export function VolumeRow({ volume, onOpen }: VolumeRowProps) {
         </Button>
         {/* A long name wraps at the width that the other content gives this column. */}
         {name === null ? (
-          <p className="text-xs text-secondary">{t('volumesTable.noNameTag')}</p>
+          <p className="text-xs font-normal text-secondary">{t('volumesTable.noNameTag')}</p>
         ) : (
-          <p className="text-xs wrap-anywhere whitespace-normal contain-inline-size">{name}</p>
+          <p className="text-xs font-normal wrap-anywhere whitespace-normal contain-inline-size">{name}</p>
         )}
       </Table.Cell>
       <Table.Cell>
@@ -48,7 +48,10 @@ export function VolumeRow({ volume, onOpen }: VolumeRowProps) {
         <EligibilityBadge eligibility={volume.eligibility} />
       </Table.Cell>
       <Table.Cell>
-        <AutoscaleStatus status={volume.autoscaleStatus} />
+        {/* Wraps between words: the minimum fits the icon and "Unsupported". */}
+        <div className="min-w-28 whitespace-normal">
+          <AutoscaleStatus status={volume.autoscaleStatus} />
+        </div>
       </Table.Cell>
       <Table.Cell>
         <ReviewStatus isReviewed={volume.reviewed} />

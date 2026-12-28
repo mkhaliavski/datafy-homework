@@ -20,8 +20,8 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
 - **T6** The server filters and counts. Its answer carries only the matching rows and the totals: all
   volumes, then each **Eligibility**, whatever the filter. The page reads every number from the totals
   and calculates none.
-- **T7** IF a Name tag is long, THEN it wraps in full and the row grows. Every other value stays on one
-  line and is shown whole.
+- **T7** IF a Name tag or an **AutoScale status** is long, THEN it wraps in full and the row grows. Every
+  other value stays on one line and is shown whole.
 - **T8** IF the table is loading or has failed, THEN the result line is hidden.
 - **T9** The columns are Volume, Instance ID, Current Size, Utilization, Eligibility, AutoScale status
   and Review status.
@@ -37,7 +37,8 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   and the result line and footer follow directly below them. A list of up to six rows, an empty table
   and a failed one are always shown whole, and the page keeps no empty space for more rows. What is
   above the table never moves, unless the page was scrolled further than its new height allows.
-- **T15** The table takes the full width of the page, and each column is at least as wide as its content.
+- **T15** The table takes the full width of the page. Its columns take 24, 15, 11, 10, 13, 15 and 12% of
+  it, in the order of T9, but each is at least as wide as its content.
   IF the window is too narrow for that, THEN the columns scroll sideways inside the table while the
   Volume column stays in place. The page itself does not scroll sideways.
 - **T16** IF the filter changes, THEN the table starts at its first row.
@@ -77,11 +78,13 @@ Volume view dropdown, the Filters button, the table, the result line and the foo
   independent.
 - **"Volume view" is not shown on screen.** It names the dropdown for screen readers. The selected
   option speaks for itself.
-- **The columns take their width from their content.** Nothing has to be tuned when a value or a title
-  changes. The cost: the columns shift when rows replace the skeletons, and when the filter changes.
-  Rejected: a fixed share for each column, which wrapped values that had room elsewhere.
-- **Only the Name tag wraps.** It can be a whole sentence. The other values are short, and a tag broken
-  over several lines looks wrong.
+- **The columns have the design's shares.** They also stay in place when rows replace the skeletons and
+  when the filter changes. The cost: "Unsupported Volume Size" needs two lines at 1440 px. In a window
+  too narrow for the shares, content decides the widths, so nothing is cut off. Rejected: widths taken
+  from the content alone, which differed from the design.
+- **Only the Name tag and the AutoScale status wrap.** The first can be a whole sentence, and the second
+  has several words. The other values are short, and an ID or a tag broken over several lines looks
+  wrong.
 - **A row carries only what the columns show.** Of the **Review** it says only whether there is one.
 
 ## Scenarios
@@ -177,11 +180,21 @@ Name tag" and Utilization "N/A". dev-sandbox-02 shows Instance ID "N/A", without
 
 Checked by: automated
 
-### Only the Name tag wraps (T7, T15)
+### The columns have the design's widths (T15)
+
+1. Open the page in a 1440 x 900 window.
+2. Choose Unsupported.
+
+Expected: both times the columns take 24, 15, 11, 10, 13, 15 and 12% of the table's width.
+
+Checked by: automated
+
+### Only the Name tag and the AutoScale status wrap (T7, T15)
 
 1. Open the page in an 800 x 900 window.
 
-Expected: in every row, every value except the Name tag is on one line and shown whole.
+Expected: in every row, every value except the Name tag and the AutoScale status is on one line and
+shown whole. No AutoScale status is cut off or broken inside a word.
 
 Checked by: automated
 

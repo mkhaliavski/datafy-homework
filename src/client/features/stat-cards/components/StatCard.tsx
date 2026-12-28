@@ -34,7 +34,7 @@ function StatValue({ query }: Pick<StatCardProps, 'query'>) {
   }
   if (data !== undefined && !isError) {
     return (
-      <p className="font-heading text-[28px] leading-9 font-semibold">{formatNumber(data.count)}</p>
+      <p className="font-heading text-2xl leading-9 font-semibold">{formatNumber(data.count)}</p>
     );
   }
   return <Skeleton className="h-8 w-16" />;
