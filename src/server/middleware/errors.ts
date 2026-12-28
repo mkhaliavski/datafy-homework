@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import type { ZodError } from 'zod';
-import { type ApiErrorBody, VOLUME_NOT_FOUND } from '../../shared/api/apiError.ts';
+import { ALREADY_REVIEWED, type ApiErrorBody, VOLUME_NOT_FOUND } from '../../shared/api/apiError.ts';
 
 export const endpointNotFound: RequestHandler<object, ApiErrorBody> = (_request, response) => {
   response
@@ -20,6 +20,12 @@ export function volumeNotFound(response: Response<ApiErrorBody>): void {
   response
     .status(404)
     .json({ error: { code: VOLUME_NOT_FOUND, path: [], message: 'No such volume' } });
+}
+
+export function alreadyReviewed(response: Response<ApiErrorBody>): void {
+  response
+    .status(409)
+    .json({ error: { code: ALREADY_REVIEWED, path: [], message: 'The volume has a review' } });
 }
 
 /** The last resort: the details go to the server's console, never to the client. */

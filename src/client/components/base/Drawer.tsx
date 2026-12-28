@@ -9,8 +9,10 @@ type DrawerProps = PropsWithChildren<{
   title: ReactNode;
   /** A line under the title. Both stay in place while the content scrolls. */
   subtitle?: ReactNode;
-  /** Stays in place while the content scrolls. */
+  /** Stays in place while the content scrolls. Takes no space while it draws nothing. */
   footer?: ReactNode;
+  /** Disables X and Escape, for work that closing would lose. */
+  isCloseBlocked?: boolean;
   /** The X button or Escape was pressed. The drawer stays open until the caller changes `isOpen`. */
   onClose: () => void;
   /** Moves the focus to where it belongs on the page. Called when the drawer has slid out. */
@@ -23,6 +25,7 @@ type DrawerProps = PropsWithChildren<{
  */
 export function Drawer(props: DrawerProps) {
   const { isOpen, title, subtitle, children, footer, onClose, returnFocus } = props;
+  const { isCloseBlocked = false } = props;
   const { t } = useTranslation();
   const popup = useRef<HTMLDivElement>(null);
   const [wasOpen, setWasOpen] = useState(isOpen);
@@ -44,8 +47,10 @@ export function Drawer(props: DrawerProps) {
   return (
     <Dialog.Root
       open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      onOpenChange={(open, { cancel }) => {
+        if (open) return;
+        if (isCloseBlocked) cancel();
+        else onClose();
       }}
       onOpenChangeComplete={handleOpenChangeComplete}
       disablePointerDismissal
@@ -68,8 +73,9 @@ export function Drawer(props: DrawerProps) {
             {/* Moved by the button's own padding, so that the X itself lines up with the content. */}
             <div className="-mr-2 flex">
               <Dialog.Close
+                disabled={isCloseBlocked}
                 render={
-                  <Button variant="icon" label={t('common.close')}>
+                  <Button variant="icon" label={t('common.close')} disabled={isCloseBlocked}>
                     <X aria-hidden className="size-5" />
                   </Button>
                 }
@@ -79,7 +85,7 @@ export function Drawer(props: DrawerProps) {
           <div key={openingCount} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-3 pb-6">
             {children}
           </div>
-          {footer && <div className="border-t border-shell px-6 py-4">{footer}</div>}
+          {footer && <div className="border-t border-shell px-6 py-4 empty:hidden">{footer}</div>}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

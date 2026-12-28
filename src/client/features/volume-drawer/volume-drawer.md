@@ -1,10 +1,10 @@
 # Volume drawer
 
 A panel over the fleet page in which a storage analyst inspects one volume: its details, eligibility
-notes, tags and **Utilization** over time. It opens from a Volume ID in the volumes table. It uses
-`GET /api/volumes/:id` and `GET /api/volumes/:id/utilization?range=`.
-
-Writing a **Review** and showing a saved one are not part of this feature.
+notes, tags and **Utilization** over time. There the analyst also writes a **Review note** for a volume
+that **Needs review**, and reads the saved **Review** of one that is **Reviewed**. The drawer opens from a
+Volume ID in the volumes table. It uses `GET /api/volumes/:id`, `GET /api/volumes/:id/utilization?range=`
+and `POST /api/volumes/:id/review`.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ Opening and closing:
   can use it. Keyboard focus stays inside the drawer.
 - **D3** IF the analyst presses the X button or Escape, THEN the drawer closes. Nothing else closes it;
   pressing the dimmed page does nothing. IF the list of time ranges is open, THEN Escape closes only
-  that list.
+  that list. IF a **Review** is being saved, THEN X and Escape do not close it either (D30).
 - **D4** IF the drawer opens, THEN the drawer itself has the keyboard focus, not a button in it. IF it
   closes, THEN focus returns to the Volume ID that opened it, or to the table if that Volume ID is no
   longer there.
@@ -67,13 +67,71 @@ Look:
   heading and padding, and the two are 12 px apart.
 - **D20** Long values wrap in full. The drawer never scrolls sideways.
 
+Review, which part shows:
+
+- **D21** IF the volume's details are on screen and it **Needs review**, THEN a form stands in the drawer's
+  footer and stays there while the content scrolls. It holds an input labelled "Review note", a counter and
+  a "Save review" button.
+- **D22** IF the details are loading, have failed or crashed, or the volume does not exist, THEN there is no
+  form, no saved **Review** and no footer.
+- **D23** IF the volume is **Reviewed**, THEN there is no footer. A "Review" section at the end of the
+  content, below the charts, shows the **Review note**, then a table with one row and the columns Type
+  ("Review"), By and Start Time (UTC). Nothing there edits, removes or repeats the **Review**. The section is
+  a white card like the chart cards, with a grey note icon beside its title and the note in italics.
+- **D24** The saved note is shown in full, with its line breaks. Long words wrap.
+
+Review, writing:
+
+- **D25** The counter reads like "12 / 500". It counts the note without its leading and trailing spaces and
+  line breaks, and an emoji such as 👍 counts as one character. Text over the limit is never cut off.
+- **D26** IF the analyst leaves the input or presses "Save review" with a blank note, THEN "Review note is
+  required" appears directly below the input. With more than 500 characters it is "Use 500 characters or
+  fewer". Nothing is sent and the text stays. From then on the message follows what is typed, and
+  disappears once the note is valid. IF "Save review" was pressed, THEN the input gets the focus.
+- **D27** IF the drawer closes, THEN the typed note is discarded without a question. The next opening, of
+  any volume, starts with an empty input and no message.
+- **D28** IF the form disappears because the details failed or crashed, THEN the typed note is there again
+  when the form returns.
+
+Review, saving:
+
+- **D29** IF a save is in progress, THEN the button shows a spinner and "Saving…" and is disabled, and the
+  note stays but cannot be changed. The same note is never sent twice.
+- **D30** IF a save is in progress, THEN the drawer cannot be closed: X is disabled and Escape does nothing.
+- **D31** IF a save succeeds, THEN the drawer stays open and the saved **Review** replaces the form. The
+  content scrolls to the "Review" section, which gets the focus, and a "Review saved" toast appears.
+- **D32** IF a save succeeds, THEN the Review status in the drawer and in the table, and the **Needs
+  review** count, update. **Eligibility**, its counts, **AutoScale status** and all other details stay.
+- **D33** IF a save fails, THEN an error toast gives the reason, the note stays, and "Save review" can be
+  pressed again. No message appears in the form. A save is never repeated automatically, and one without an
+  answer after 10 seconds has failed.
+- **D34** The reasons are "This volume has already been reviewed", "Volume not found", the two texts of D26
+  if the server rejects the note, and "Couldn't save the review. Try again." for anything else.
+- **D35** IF a background refresh finds that someone else has reviewed the volume, THEN their **Review**
+  replaces the form and the typed note is lost. The scroll position does not move. IF the focus was in the
+  form, THEN it moves to the drawer itself.
+
+Review, on the server:
+
+- **D36** A save stores the note without its leading and trailing spaces and line breaks, "Automation" as
+  By and the server's current time as Start Time. It changes nothing else, and answers with the volume's
+  updated details.
+- **D37** The server rejects, and saves nothing for, a volume that does not exist, one that is already
+  **Reviewed**, and a note that is missing, not text, blank or longer than 500 characters. It checks in
+  this order. A request body that cannot be read counts as a missing note.
+
+Review, look:
+
+- **D38** The input is about three lines tall; a longer note scrolls inside it. The button is at least 44 px
+  tall.
+
 ## Decisions
 
 - **The page behind is blocked and dimmed.** The design calls the drawer a modal. To inspect another
   volume, the analyst closes the drawer and opens the next one. Rejected: keeping the table's Volume IDs
   clickable behind it, which nobody asked for and which made closing complicated.
 - **Pressing the dimmed page does not close the drawer.** The design names only the close button and
-  Escape. The drawer will hold a note that closing discards without asking, so a stray press must not
+  Escape. The drawer holds a note that closing discards without asking, so a stray press must not
   close it.
 - **The title is the Volume ID, not the Name tag.** It is known before anything loads, every volume has
   one, and the table leads with it too. A Name tag can have 100 characters. The ID is also the first row,
@@ -90,11 +148,31 @@ Look:
   only a few labels.
 - **Details and charts are separate requests.** The charts can fail or change their range without
   touching the details.
+- **The whole form is in the footer.** The design keeps "the review action" there. The input, its message
+  and the button are then always visible together, and the analyst can write while looking at the charts.
+  The cost is about 200 px of the drawer's height.
+- **The saved Review is in the content, last.** The design puts only the action in the footer, and the
+  assignment lists the saved note after the charts. The cost is scrolling down to read it, which is why a
+  save scrolls there.
+- **The Review card has neutral colours.** A **Review** records that a person looked at the volume, not that
+  the volume is fine, so the card has no green and no check mark. Only the Review status keeps them, as the
+  design asks.
+- **The form waits for the details.** Until they arrive, nobody knows whether the volume **Needs review**.
+  A form or its skeleton would appear and vanish again on every **Reviewed** volume.
+- **The form shows only validation messages; a failed save shows a toast.** The note and the button stay, so
+  pressing the button again is the retry. The cost is that the reason disappears with the toast. A Retry
+  button in the toast was rejected: it could permanently save an older version of the note.
+- **The drawer cannot be closed during a save.** A save that fails after closing would lose the note. The
+  cost is a wait of at most 10 seconds.
+- **A Review is final.** The assignment allows one per volume, with no edit or second review.
+- **A repeated save can report "already reviewed" for the analyst's own Review.** It happens when the server
+  saved the first attempt but its answer was lost. The saved **Review** appears at the next refresh.
 
 ## Scenarios
 
 Unless a step says otherwise, scenarios use the sample data and the volume orders-db-data,
-`vol-0a1b2c3d4e5f60718`. "The table's filter" is the Volume view dropdown.
+`vol-0a1b2c3d4e5f60718`. "The table's filter" is the Volume view dropdown, and "the
+save" is `POST /api/volumes/:id/review`.
 
 ### A Volume ID opens its details (D1, D6, D7)
 
@@ -390,5 +468,265 @@ Checked by: automated
 
 Expected: both requests of step 1 answer 404 with the code `volume_not_found`. Both of step 2 answer 400
 with the code `invalid_value` and the path `["range"]`.
+
+Checked by: automated
+
+### A note is saved (D21, D23, D31, D32, G13)
+
+1. Open the volume, type "  Low usage, ask the payments team  " and press "Save review".
+2. Close the drawer.
+
+Expected: the form disappears. The content has scrolled to the "Review" section, which has the focus and
+shows "Low usage, ask the payments team" and a row with Review, Automation and today's UTC date. The toast
+says "Review saved". Review status reads "Reviewed"; Eligibility is still Supported and AutoScale status No
+AutoScaler. After step 2 the volume's row reads "Reviewed", "Needs review" shows 9, "Total volumes" 12, and
+the filter still offers 12, 4, 3 and 5 volumes.
+
+Checked by: automated
+
+### A save refetches only what it can affect (D32, G13)
+
+1. Choose "Supported" in the table's filter, open the volume, and wait for everything to load.
+2. Save a note, and count the requests that follow it.
+
+Expected: the volume's details, the **Needs review** count and the table are requested again, with no
+skeletons. The total count and both utilization endpoints are not. Choosing All Volumes afterwards never
+shows the volume as "Needs review".
+
+Checked by: automated
+
+### A reviewed volume shows its Review and no form (D23)
+
+1. Open `vol-02d8f5b3a1e7c6940`.
+
+Expected: below the charts, "Review" shows "Retained for an audit; revisit next quarter." and a table with
+the headers Type, By and Start Time (UTC) and the row Review, Automation and the date from the data. The
+drawer has no input, no "Save review" and no button to edit or remove the **Review**.
+
+Checked by: automated
+
+### Start Time is a UTC calendar date (G8)
+
+1. In a browser whose time zone is Asia/Tokyo, open a volume that was reviewed at 2026-02-10T22:41:00Z.
+
+Expected: Start Time (UTC) reads "10 Feb 2026".
+
+Checked by: automated
+
+### Line breaks and long words are kept (D24)
+
+1. Save a note of two lines, the second a single word of 200 characters.
+
+Expected: both lines are shown whole, one below the other. The long word wraps and nothing scrolls sideways.
+
+Checked by: automated
+
+### There is no form until the details arrive (D22, G1)
+
+1. Delay the details of the volume and open it.
+2. Let them arrive.
+3. Close the drawer, delay the details of `vol-02d8f5b3a1e7c6940`, open it, and let them arrive.
+
+Expected: after step 1 the details are skeletons and there is no input, no "Save review" and no "Review"
+section. After step 2 the form is there. In step 3 the form never appears.
+
+Checked by: automated
+
+### The counter counts what will be saved (D25)
+
+1. Open the volume. Type three spaces, "Hello 👍" and three spaces.
+2. Replace it with 501 letters.
+
+Expected: the counter reads "0 / 500" at first, "7 / 500" after step 1 and "501 / 500" after step 2, with
+all 501 letters still in the input.
+
+Checked by: automated
+
+### A blank note is not sent (D26)
+
+1. Open the volume and press "Save review".
+2. Type spaces only.
+3. Type "Checked".
+
+Expected: after step 1 "Review note is required" stands directly below the input, which has the focus and is
+marked as invalid for screen readers. It is still there after step 2 and gone after step 3. No save was sent
+and no toast appeared.
+
+Checked by: automated
+
+### Leaving the input checks the note (D26)
+
+1. Open the volume, focus the input with Tab, and leave it with Tab.
+2. Type 501 letters, then remove one.
+
+Expected: no message shows before the input is left. After it, "Review note is required" appears. With 501
+letters the message is "Use 500 characters or fewer", and with 500 it is gone.
+
+Checked by: automated
+
+### Closing discards the note (D27)
+
+1. Open the volume, type "Draft" and press Escape.
+2. Open the same volume again.
+3. Leave the input blank so that its message appears, close the drawer and open
+   `vol-0b6e4d1a7c9f32850`.
+
+Expected: no question is asked. After steps 2 and 3 the input is empty, the counter reads "0 / 500" and
+there is no message.
+
+Checked by: automated
+
+### A save in progress blocks the form and the drawer (D29, D30)
+
+1. Open the volume, delay the answer of the save, type "Checked" and press "Save review" twice quickly.
+2. Try to type, press Escape, and click X.
+3. Let the answer arrive and press Escape.
+
+Expected: after step 1 the button shows a spinner and "Saving…" and is disabled, and one request was sent.
+After step 2 the note is still "Checked" and the drawer is open, with X disabled. In step 3 the saved
+**Review** appears, and Escape closes the drawer.
+
+Checked by: automated
+
+### A failed save keeps the note and can be repeated (D33, D34, G13)
+
+1. Open the volume, make the save answer 500, type "Checked" and press "Save review".
+2. Wait 10 seconds.
+3. Let the save succeed and press "Save review" again.
+
+Expected: after step 1 an error toast says "Couldn't save the review. Try again."; the form shows no message,
+the note is still "Checked", the button is enabled and Review status reads "Needs review". Exactly one save
+was sent, also after step 2, when the toast is gone. After step 3 the saved **Review** shows "Checked".
+
+Checked by: automated
+
+### A save without an answer fails after 10 seconds (D33)
+
+1. Open the volume, never answer the save, type "Checked" and press "Save review".
+2. Wait 10 seconds.
+
+Expected: until then the form shows "Saving…". Then the toast "Couldn't save the review. Try again." appears,
+the note stays and the drawer can be closed.
+
+Checked by: automated
+
+### Someone else was faster (D33, D34, D35)
+
+1. Open the volume and type "Mine".
+2. Save the note "Theirs" for the same volume directly through the API, then press "Save review".
+3. Leave the browser tab and return.
+
+Expected: after step 2 an error toast says "This volume has already been reviewed", and "Mine" is still in the
+input. After step 3 the "Review" section shows "Theirs", and the form and "Mine" are gone.
+
+Checked by: automated
+
+### The volume disappeared before the save (D34)
+
+1. Open the volume, make the save answer 404 with the code `volume_not_found`, and save a note.
+
+Expected: an error toast says "Volume not found" and the note stays.
+
+Checked by: automated
+
+### A refresh finds a Review while a note is being typed (D35, G2, G3)
+
+1. Open the volume, scroll the content halfway, and type "Mine".
+2. Leave the browser tab. Save "Theirs" for the volume through the API, and return.
+
+Expected: without skeletons, the form disappears and the "Review" section holds "Theirs". The content has not
+scrolled, no toast appears, and the drawer itself has the focus.
+
+Checked by: automated
+
+### A silent refresh leaves a typed note alone (G2, G3)
+
+1. Open the volume, type "Draft", leave the browser tab and return.
+
+Expected: the details are requested again. "Draft" stays in the input throughout.
+
+Checked by: automated
+
+### A typed note survives a failed refresh (D22, D28, G5, G6)
+
+1. Open the volume and type "Draft".
+2. Leave the browser tab, make the details answer 500, return, and wait for the automatic retries.
+3. Let the details succeed and press Retry.
+
+Expected: after step 2 the error with Retry shows and there is no form. After step 3 the form returns with
+"Draft".
+
+Checked by: automated
+
+### A typed note survives a crash (D22, D28, G10, G11)
+
+1. Open the volume and type "Draft".
+2. Leave the browser tab, make the details answer 200 with the body `null`, and return.
+3. Let the details answer normally and press Retry.
+
+Expected: after step 2 "Something went wrong" with Retry shows and there is no form. After step 3 the form
+returns with "Draft".
+
+Checked by: automated
+
+### A saved Review survives a reload, a typed note does not (D27, G9)
+
+1. Save a note for the volume. Open `vol-0b6e4d1a7c9f32850` and type "Draft".
+2. Reload the page and open both volumes in turn.
+
+Expected: the first shows its saved **Review**. The second shows an empty form.
+
+Checked by: automated
+
+### Toasts work beside the open drawer (D31, D33)
+
+1. Make the save answer 500 and save a note.
+2. Click the X of the toast.
+
+Expected: the toast is to the left of the drawer, not covered or dimmed, and is announced to screen readers.
+After step 2 it is gone and the drawer is still open with the note.
+
+Checked by: automated
+
+### The form has the design's sizes (D21, D38)
+
+1. In a 1440 x 900 window, open the volume and type ten lines.
+2. Scroll the content to its end.
+
+Expected: the input stays about three lines tall and scrolls inside. "Save review" is at least 44 px tall. The
+form stays in place during step 2, and the end of the charts is not hidden behind it.
+
+Checked by: automated
+
+### The server saves a Review and nothing else (D36)
+
+1. With the clock at 2026-02-11 12:00 UTC, send the note "  Checked  " for the volume.
+2. Request its details, the table and both counts.
+
+Expected: step 1 answers 201 with the volume's details, whose **Review** is reviewed, "Checked", "Automation"
+and 2026-02-11T12:00:00.000Z. In step 2 the details are the same as before the save except for the
+**Review**; 9 of 12 volumes need review, and the eligibility counts are 4, 3 and 5.
+
+Checked by: automated
+
+### The server rejects invalid notes (D37)
+
+1. Send, one at a time: no body, `{}`, the note 5, the note "   ", a note of 501 "👍", and a body that is not
+   valid JSON.
+2. Send a note of 500 "👍" with a space at each end.
+
+Expected: each request of step 1 answers 400: the first three and the last with the code `invalid_type`, the
+blank note with `too_small` and the long one with `too_big`. The volume still **Needs review**. Step 2
+answers 201.
+
+Checked by: automated
+
+### The server rejects unknown volumes and repeat Reviews (D37)
+
+1. Send the note "Checked" for `vol-unknown`, then a blank note for it.
+2. Send the note "Again" for `vol-02d8f5b3a1e7c6940`, then a blank note for it.
+
+Expected: both requests of step 1 answer 404 with the code `volume_not_found`. Both of step 2 answer 409 with
+the code `already_reviewed`, and the volume keeps its saved **Review** unchanged.
 
 Checked by: automated
