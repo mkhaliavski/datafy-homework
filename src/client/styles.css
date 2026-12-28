@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/outfit';
+
+/* The design's values, named by purpose. Tailwind's own are removed, so nothing else has a class. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --color-page: #f6f8fe;
+  --color-surface: #ffffff;
+
+  --color-main: #071031;
+  --color-table: #181d1f;
+  --color-secondary: #5c6380;
+  --color-muted: #949eac;
+
+  --color-shell: #dce5f3;
+  --color-card: #d3dcfd;
+  --color-divider: #f1f2f4;
+  --color-control: #dbdde4;
+
+  --color-action: #2151f5;
+  --color-action-hover: #4d74f7;
+  --color-selected: #0d2062;
+  --color-error: #b42318;
+  --color-success: #0f7a47;
+  --color-skeleton: #dce5f3;
+
+  --color-badge-green: #0f7a47;
+  --color-badge-green-fill: #eafaf1;
+  --color-badge-amber: #8a5a00;
+  --color-badge-amber-fill: #fff1bd;
+  --color-badge-grey: #5c6380;
+  --color-badge-grey-fill: #eef1f8;
+  --color-badge-blue: #1a41c4;
+  --color-badge-blue-fill: #e8eefe;
+
+  --color-chart-utilization: #2151f5;
+  --color-chart-usage: #0d2062;
+  --color-chart-grid: #f1f2f4;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-badge: 6px;
+
+  --shadow-card: 0 4px 26px rgba(0, 0, 0, 0.09);
+
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-heading: 'Outfit Variable', Outfit, system-ui, sans-serif;
+
+  /* The delay keeps a fast response from flashing a skeleton. */
+  --animate-skeleton:
+    skeleton-appear 200ms 150ms backwards, skeleton-pulse 2s 350ms ease-in-out infinite;
+  --animate-skeleton-still: skeleton-appear 200ms 150ms backwards;
+
+  @keyframes skeleton-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+@layer base {
+  body {
+    min-width: 800px;
+    background: var(--color-page);
+    color: var(--color-main);
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "app": {
+    "name": "Datafy",
+    "crash": {
+      "title": "Something went wrong",
+      "text": "The page could not be displayed.",
+      "reload": "Reload page"
+    }
+  },
+  "layout": {
+    "navigation": "Main navigation",
+    "fleetManager": "Fleet Manager",
+    "reports": "Reports",
+    "exploration": "Exploration",
+    "beta": "Beta",
+    "settings": "Settings",
+    "help": "Help",
+    "account": "Automation",
+    "accountInitials": "A"
+  },
+  "common": {
+    "retry": "Retry",
+    "close": "Close",
+    "notAvailable": "N/A",
+    "noResults": "No Results",
+    "crash": "Something went wrong",
+    "notifications": "Notifications"
+  },
+  "chart": {
+    "heading": "{{title}} ({{unit}})",
+    "utc": "UTC",
+    "pointTime": "{{date}}, {{time}} UTC"
+  },
+  "eligibility": {
+    "Supported": "Supported",
+    "Pending Setup": "Pending Setup",
+    "Unsupported": "Unsupported"
+  },
+  "autoscaleStatus": {
+    "about": "About {{status}}",
+    "label": {
+      "No AutoScaler": "No AutoScaler",
+      "Boot Volume": "Boot Volume",
+      "Unattached": "Unattached",
+      "Unsupported Volume Size": "Unsupported Volume Size",
+      "Instance Stopped": "Instance Stopped"
+    },
+    "explanation": {
+      "No AutoScaler": "Datafy is not autoscaling this volume.",
+      "Boot Volume": "An instance starts up from this volume.",
+      "Unattached": "This volume is not attached to an instance.",
+      "Unsupported Volume Size": "AutoScaler does not work with a volume of this size.",
+      "Instance Stopped": "The instance this volume is attached to is stopped."
+    }
+  },
+  "reviewStatus": {
+    "reviewed": "Reviewed",
+    "needsReview": "Needs review"
+  },
+  "utilization": {
+    "title": "Utilization over time",
+    "utilization": "Utilization",
+    "usage": "Usage",
+    "rangeLabel": "Time range",
+    "range": {
+      "3h": "Last 3 hours",
+      "24h": "Last 24 hours"
+    },
+    "rangeInSentence": {
+      "3h": "last 3 hours",
+      "24h": "last 24 hours"
+    },
+    "loadError": "Couldn't load utilization",
+    "summary": "{{title}}, {{range}}: latest {{latest}}, lowest {{lowest}}, highest {{highest}}.",
+    "summaryEmpty": "{{title}}, {{range}}: no results."
+  }
+}
