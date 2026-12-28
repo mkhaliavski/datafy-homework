@@ -1,9 +1,9 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
-import { createApiRouter } from './apiRouter.ts';
-import { endpointNotFound, unexpectedFault } from './errors.ts';
+import { createApiRouter } from './routes/apiRouter.ts';
+import { endpointNotFound, unexpectedFault } from './middleware/errors.ts';
 import type { Volume } from './models/volume.ts';
-import { createVolumeStore } from './volumeStore.ts';
+import { createVolumeRepository } from './repositories/volumeRepository.ts';
 
 type AppOptions = {
   /** Another origin whose page may read the API. */
@@ -16,7 +16,7 @@ export function createApp(volumes: readonly Volume[], { pageOrigin }: AppOptions
   app.disable('x-powered-by');
   // Without an origin, cors() would let every site read the API.
   if (pageOrigin) app.use(cors({ origin: pageOrigin }));
-  app.use('/api', createApiRouter(createVolumeStore(volumes)));
+  app.use('/api', createApiRouter(createVolumeRepository(volumes)));
   app.use(endpointNotFound);
   app.use(unexpectedFault);
   return app;

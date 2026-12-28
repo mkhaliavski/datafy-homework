@@ -2,8 +2,8 @@ import { parseArgs } from 'node:util';
 import { createApp } from './createApp.ts';
 import { PAGE_ORIGIN, PORT, VOLUMES_FILE } from './config.ts';
 import { servePage } from './servePage.ts';
-import { shiftDates } from './shiftDates.ts';
-import { readVolumesFile } from './volumesFile.ts';
+import { shiftDates } from './services/shiftDates.ts';
+import { readVolumesFile } from './repositories/volumesFile.ts';
 
 const { values: flags } = parseArgs({
   options: {

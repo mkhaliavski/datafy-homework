@@ -1,6 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import type { ZodError } from 'zod';
-import type { ApiErrorBody } from '../shared/api/apiError.ts';
+import type { ApiErrorBody } from '../../shared/api/apiError.ts';
 
 export const endpointNotFound: RequestHandler<object, ApiErrorBody> = (_request, response) => {
   response

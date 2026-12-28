@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { testVolumes } from '../src/server/testVolumes.ts';
+import { testVolumes } from '../src/server/tests/testVolumes.ts';
 import { expect, test } from './fixtures.ts';
 import {
   delayAnswers,

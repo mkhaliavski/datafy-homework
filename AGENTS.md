@@ -55,7 +55,7 @@ every check above passes.
 
 ## Tests
 
-- **API tests** sit beside the server code (`*.test.ts`). They call `createApp(volumes)` through
+- **API tests** live in `src/server/tests/`. They call `createApp(volumes)` through
   Supertest and fix the clock at `TEST_NOW`; `testVolumes(TEST_NOW)` gives the data for that time.
 - **Browser tests** live in `e2e/`. Import `test` from `e2e/fixtures.ts`: every test gets its own
   server and data. `test.use({ volumes: [] })` starts one with other data.

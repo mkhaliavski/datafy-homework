@@ -1,6 +1,6 @@
 import express, { type Express } from 'express';
 import { PAGE_DIRECTORY } from './config.ts';
-import { unexpectedFault } from './errors.ts';
+import { unexpectedFault } from './middleware/errors.ts';
 
 const NOT_API = /^(?!\/api(\/|$))/;
 

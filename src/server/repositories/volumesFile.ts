@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { reviewSchema } from '../shared/models/review.ts';
-import { type Volume, volumeSchema } from './models/volume.ts';
+import { reviewSchema } from '../../shared/models/review.ts';
+import { type Volume, volumeSchema } from '../models/volume.ts';
 
 /** The data file keeps the review's fields directly on the volume. Here they are grouped. */
 const volumeInFileSchema = volumeSchema

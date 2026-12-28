@@ -1,6 +1,6 @@
-import type { VolumesTableAnswer, VolumeTableRow } from '../shared/api/volumesTable.ts';
-import type { Eligibility } from '../shared/models/volume.ts';
-import type { Volume } from './models/volume.ts';
+import type { VolumesTableAnswer, VolumeTableRow } from '../../shared/api/volumesTable.ts';
+import type { Eligibility } from '../../shared/models/volume.ts';
+import type { Volume } from '../models/volume.ts';
 
 export function buildVolumesTable(
   volumes: readonly Volume[],

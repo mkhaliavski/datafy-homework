@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { createApp } from './createApp.ts';
+import { createApp } from '../createApp.ts';
 import { TEST_NOW, testVolumes } from './testVolumes.ts';
 
 const sampleVolumes = testVolumes(TEST_NOW);

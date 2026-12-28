@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import { test as base } from '@playwright/test';
 import { createApp } from '../src/server/createApp.ts';
 import { servePage } from '../src/server/servePage.ts';
-import { testVolumes } from '../src/server/testVolumes.ts';
+import { testVolumes } from '../src/server/tests/testVolumes.ts';
 import type { Volume } from '../src/server/models/volume.ts';
 
 /**

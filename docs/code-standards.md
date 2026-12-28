@@ -9,8 +9,14 @@ src/
   shared/             used by both sides
     models/             what things are: volume, review
     api/                what requests and answers look like: ranges, errors
-  server/             createApp (the API), servePage, routes, volume store, calculations
+  server/             index (starts it), createApp (the API), servePage, config
+    routes/             which controller answers which address
+    controllers/        check a request's input, call a service, send the answer
+    services/           calculations on volumes; know nothing about HTTP
+    repositories/       where volumes come from: the data file, then memory
     models/             what only the server holds: the complete volume
+    middleware/         error answers
+    tests/              API tests and their data
   client/
     index.tsx         providers and routes
     styles.css        design tokens
@@ -37,6 +43,9 @@ Logic and library setup go in `libs`; anything that draws goes in `components`.
 none of these.
 Features never import each other. `client` and `server` never import each other; both may import
 `shared`. No lint rule checks this.
+
+On the server a request goes through routes, then a controller, which reads volumes from the repository
+and passes them to a service. Services never import controllers or repositories.
 
 In `client`, `@/` is `src/client` and `@shared/` is `src/shared`. Use them for anything outside the
 file's own folder, and `./` inside it; never `../`. The server and `e2e` keep relative imports,

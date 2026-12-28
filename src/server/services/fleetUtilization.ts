@@ -1,7 +1,7 @@
-import type { FleetUtilizationAnswer } from '../shared/api/fleetUtilization.ts';
-import type { Range } from '../shared/api/range.ts';
-import type { UtilizationSample } from '../shared/models/volume.ts';
-import type { Volume } from './models/volume.ts';
+import type { FleetUtilizationAnswer } from '../../shared/api/fleetUtilization.ts';
+import type { Range } from '../../shared/api/range.ts';
+import type { UtilizationSample } from '../../shared/models/volume.ts';
+import type { Volume } from '../models/volume.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 const RANGE_MS: Record<Range, number> = { '3h': 3 * HOUR_MS, '24h': 24 * HOUR_MS };
