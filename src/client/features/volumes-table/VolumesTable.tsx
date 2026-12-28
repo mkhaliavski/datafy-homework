@@ -9,14 +9,18 @@ import { VolumesTableContent } from './components/VolumesTableContent';
 export type VolumesTableHandle = {
   /** Focuses the volume's link, or the whole section if the volume is not listed. */
   focusVolume: (id: string) => void;
+  /** Also focuses the button that starts it again. */
+  endCompareMode: () => void;
 };
 
 type VolumesTableProps = {
   ref: Ref<VolumesTableHandle>;
   onOpenVolume: (id: string) => void;
+  /** Two volumes were picked, in this order. */
+  onCompare: (firstId: string, secondId: string) => void;
 };
 
-export function VolumesTable({ ref, onOpenVolume }: VolumesTableProps) {
+export function VolumesTable({ ref, onOpenVolume, onCompare }: VolumesTableProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   return (
@@ -26,7 +30,7 @@ export function VolumesTable({ ref, onOpenVolume }: VolumesTableProps) {
         <ErrorTile message={t('common.crash')} onRetry={() => resetErrorBoundary()} />
       )}
     >
-      <VolumesTableContent ref={ref} onOpenVolume={onOpenVolume} />
+      <VolumesTableContent ref={ref} onOpenVolume={onOpenVolume} onCompare={onCompare} />
     </ErrorBoundary>
   );
 }

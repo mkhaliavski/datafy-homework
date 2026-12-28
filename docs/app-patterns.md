@@ -47,8 +47,8 @@ request that feeds two panels gives one error and one Retry.
   secondary text.
 - **G8** Dates are UTC calendar dates without a time, such as "11 Feb 2026". Chart axes show UTC
   times, such as "09:30", with "UTC" stated once per chart.
-- **G9** IF the page is reloaded, THEN the drawer is closed, the filter is All Volumes, both ranges
-  are "Last 3 hours", and saved reviews are still there while the server runs.
+- **G9** IF the page is reloaded, THEN the drawer is closed, **Compare mode** is off, the filter is All
+  Volumes, both ranges are "Last 3 hours", and saved reviews are still there while the server runs.
 
 An empty area shows its message with `EmptyMessage`; charts say "No Results".
 

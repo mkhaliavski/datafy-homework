@@ -27,7 +27,7 @@ const button = tv({
 });
 
 type ButtonVariants = VariantProps<typeof button>;
-type NativeProps = Pick<ComponentProps<'button'>, 'onClick' | 'disabled' | 'type' | 'ref'>;
+type NativeProps = Pick<ComponentProps<'button'>, 'onClick' | 'disabled' | 'type' | 'ref' | 'autoFocus'>;
 
 type ButtonProps = PropsWithChildren<NativeProps> & {
   size?: ButtonVariants['size'];

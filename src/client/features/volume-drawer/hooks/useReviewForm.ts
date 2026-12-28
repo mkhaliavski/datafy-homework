@@ -44,7 +44,7 @@ export function useReviewForm({ volumeId, isOpen, onSaved }: ReviewFormOptions) 
 
   function getSaveError(error: unknown): string {
     if (error instanceof ApiError) {
-      if (isVolumeNotFound(error)) return t('volumeDrawer.notFound');
+      if (isVolumeNotFound(error)) return t('volume.notFound');
       if (error.code === ALREADY_REVIEWED) return t('volumeDrawer.review.alreadyReviewed');
       if (error.path[0] === 'reviewNote') return getNoteError(error.code);
     }
