@@ -1,0 +1,242 @@
+# Volumes table
+
+The main list on the fleet page. A storage analyst narrows the account's volumes by **Eligibility**,
+compares them in a table and picks one to inspect. The feature covers the "Volume Review" tab, the
+Volume view dropdown, the Filters button, the table, the result line and the footer. It uses
+`GET /api/volumes?eligibility=`.
+
+## Requirements
+
+- **T1** The Volume view dropdown offers All Volumes (default), Supported, Pending Setup and
+  Unsupported, each with its count, such as "Supported (4)". Initially 12, 4, 3 and 5. While the
+  counts are not known, the labels stand without numbers and the dropdown stays usable.
+- **T2** IF a filter is chosen, THEN only matching volumes are shown, in their original order.
+- **T3** The result line follows the filter: "1 - 12 out of 12 volumes", or "1 - 4 out of 4 volumes"
+  for Supported. One result reads "1 - 1 out of 1 volume".
+- **T4** IF the account has volumes but none match the filter, THEN the table shows "No volumes match
+  this view" and the line reads "0 volumes".
+- **T5** IF the account has no volumes, THEN the table shows "No volumes in this account", whatever
+  the filter, and the line reads "0 volumes".
+- **T6** The server filters and counts. Its answer carries the rows, the account total, the filtered
+  total and the count of every dropdown option.
+- **T7** IF a value is long, THEN it wraps in full and the row grows.
+- **T8** IF the table is loading or has failed, THEN the result line is hidden.
+- **T9** The columns are Volume, Instance ID, Current Size, Utilization, Eligibility, AutoScale status
+  and Review status.
+- **T10** The Volume column shows the Volume ID as a link, with the Name tag beneath it.
+- **T11** IF the analyst activates a Volume ID, by mouse or keyboard, THEN that volume is the one to
+  open. What opens is outside this feature.
+- **T12** Each **AutoScale status** has an info icon before it. IF the analyst points at the icon or
+  presses it, THEN a tooltip repeats the status, such as "Boot Volume".
+- **T13** IF the analyst scrolls the page to its end, THEN the dropdown, table and result line fill
+  the window. The rows scroll inside the table, under a header that stays in place.
+- **T14** The table keeps the same height while loading, failed, empty or filtered, so nothing around
+  it moves.
+- **T15** IF the window is too narrow for all columns, THEN they scroll sideways inside the table
+  while the Volume column stays in place. The page itself does not scroll sideways.
+- **T16** IF the filter changes, THEN the table starts at its first row.
+- **T17** The footer reads "Reviews don't change a volume's eligibility or AutoScale status, and
+  change nothing in AWS."
+- **T18** The "Volume Review" tab and the Filters button are decorative: the keyboard reaches them and
+  they do nothing.
+- **T19** IF a request asks for an eligibility that does not exist, THEN the server rejects it.
+
+## Decisions
+
+- **All matching rows are shown, without pages.** Pagination is out of scope. The result line keeps
+  the wording of a paged list, always from 1 to the filtered total, so pages can be added later.
+- **The page scrolls to a tall table.** The cards and charts leave about 195 px for a table in a 900 px
+  window, which is two or three rows. Rejected: a table that takes only the space left over, so that
+  the page never scrolls.
+- **The height never changes.** A table that shrank to three rows would shorten the page and move the
+  dropdown away from the pointer. The cost is white space below a short list.
+- **The Volume column stays in place.** Otherwise "36%" would stand there without its volume.
+- **The tooltip repeats the status instead of explaining it.** We have no confirmed meaning for these
+  statuses. An explanation could be wrong, or read as the reason for the **Eligibility**, which is
+  independent.
+- **"Volume view" is not shown on screen.** It names the dropdown for screen readers. The selected
+  option speaks for itself.
+- **A row carries only what the columns show.** Of the **Review** it says only whether there is one.
+
+## Scenarios
+
+### The table lists every volume (T1, T3, T9, T10, T17)
+
+1. Open the page with the sample data.
+
+Expected: 12 rows. The dropdown reads "All Volumes (12)" and the line "1 - 12 out of 12 volumes". The
+first row reads vol-0a1b2c3d4e5f60718, orders-db-data, i-0b7e1c9a2d4f58601, 1,000 GiB, 12%, Supported,
+No AutoScaler, Needs review. The footer text is below the table.
+
+### Choosing a filter changes the rows and the result line (T1, T2, T3)
+
+1. Open the page and open the dropdown.
+2. Choose Pending Setup.
+
+Expected: the options read "All Volumes (12)", "Supported (4)", "Pending Setup (3)" and "Unsupported
+(5)". Then three rows, in this order: logs-archive, the Finance volume, build-cache-eu. The line reads
+"1 - 3 out of 3 volumes".
+
+### The server filters, counts and keeps the order (T2, T6)
+
+1. Request `/api/volumes`, then the same with each eligibility.
+
+Expected: 12, 4, 3 and 5 rows in file order. Every answer has an account total of 12, its own filtered
+total, and the counts 12, 4, 3 and 5.
+
+### A row carries only what the table shows (T6)
+
+1. Request `/api/volumes`.
+
+Expected: no row has samples, tags, eligibility notes, or a review's note, author or date.
+
+### The server rejects an unknown eligibility (T19)
+
+1. Request `/api/volumes?eligibility=Broken`, then `/api/volumes?eligibility=`.
+
+Expected: both answer 400 with the code `invalid_value` and the path `["eligibility"]`.
+
+### No volume matches the filter (T4)
+
+1. Open the page with the sample data without its five Unsupported volumes.
+2. Choose Unsupported.
+
+Expected: "No volumes match this view" under the table header, "0 volumes" and "Unsupported (0)".
+
+### The account has no volumes (T5)
+
+1. Open the page with no volumes.
+2. Choose Supported.
+
+Expected: before and after choosing, "No volumes in this account" under the table header and "0
+volumes".
+
+### A single result is written in the singular (T3)
+
+1. Open the page with one volume.
+
+Expected: "1 - 1 out of 1 volume".
+
+### Long and missing values are readable (T7, G7)
+
+1. Open the page.
+2. Look at the Finance volume, vol-0c47e8b15a2d9f630 and dev-sandbox-02.
+
+Expected: the Finance volume's whole name is visible on several lines. vol-0c47e8b15a2d9f630 shows "No
+Name tag" and Utilization "N/A". dev-sandbox-02 shows Instance ID "N/A", without the blue chip.
+
+### A Volume ID can be reached and named by keyboard (T10, T11)
+
+1. Open the page.
+2. Press Tab until vol-0a1b2c3d4e5f60718 has focus.
+
+Expected: it is a button named "vol-0a1b2c3d4e5f60718" with a visible focus outline.
+
+### The info icon repeats the status (T12)
+
+1. Open the page and point at the info icon of legacy-app-root.
+2. Move away, reach the same icon with Tab and press Enter.
+
+Expected: both times a tooltip reads "Boot Volume".
+
+### An unknown AutoScale status is shown as it arrives (T12)
+
+1. Open the page with a volume whose AutoScale status is "Something New".
+
+Expected: the row shows "Something New", and its info icon's tooltip reads the same.
+
+### The table fills the window and keeps its header (T13)
+
+1. Open the page in a 1440 x 900 window and scroll the page to its end.
+2. Scroll the table to its last row.
+
+Expected: after step 1 the dropdown, the header, at least 9 whole rows, the result line and the footer
+are visible together. After step 2 jenkins-agent-root is visible and the header has not moved.
+
+### Changing the filter moves nothing around the table (T14, T16)
+
+1. Open the page in a 1440 x 900 window and scroll the page to its end.
+2. Scroll the table to its last row.
+3. Choose Pending Setup.
+4. Choose All Volumes.
+
+Expected: the dropdown and the result line stay where they were on screen. After steps 3 and 4 the
+table starts at its first row.
+
+### A narrow window keeps the Volume column in place (T15)
+
+1. Open the page in an 800 x 900 window.
+2. Scroll the table sideways to its end.
+
+Expected: Review status is visible, the Volume IDs are still on the left, and the page has not
+scrolled sideways.
+
+### The layout holds at every supported width (T7, T13, T15)
+
+1. Open the page at 800, 1024 and 1440 px wide.
+
+Expected: no text overlaps or is cut off. At 1440 px all seven columns fit without scrolling.
+
+### Decorative controls do nothing (T18)
+
+1. Open the page and reach the "Volume Review" tab and the Filters button with Tab.
+2. Press Enter on each.
+
+Expected: both can be focused. No request is sent and nothing on the page changes.
+
+### A new filter never shows the old rows (G1, T1, T8)
+
+1. Open the page and wait for its rows.
+2. Delay the answer for Supported and choose Supported.
+
+Expected: skeleton rows under the header, no old rows, no result line, and the dropdown reads
+"Supported" without a number. Then 4 rows and "Supported (4)".
+
+### A filter visited before appears at once (G1)
+
+1. Open the page, choose Supported and wait for its rows.
+2. Delay all further answers and choose All Volumes.
+
+Expected: 12 rows at once, without a skeleton.
+
+### Returning to the tab refreshes the table silently (G2, G3)
+
+1. Open the page and scroll the table to its last row.
+2. Leave the browser tab. Make the next answer show jenkins-agent-root as reviewed, and delay it.
+3. Return to the tab.
+
+Expected: the rows stay until the answer arrives. Then jenkins-agent-root reads "Reviewed", and the
+table has not scrolled.
+
+### The table fails to load and recovers (G4, G5, G6, T8)
+
+1. Make `/api/volumes` answer 500.
+2. Open the page and wait for the three automatic retries, about 7 seconds.
+3. Let the request succeed and press Retry.
+
+Expected: during the retries, skeleton rows. After them, "Couldn't load volumes" and Retry under the
+table header, no result line, and a usable dropdown without numbers. The rest of the page works. After
+Retry, skeleton rows and then 12 rows.
+
+### A failed refresh replaces the rows with the error (G2, G5)
+
+1. Open the page and wait for its rows.
+2. Leave the browser tab, make `/api/volumes` answer 500, and return.
+3. Wait for the three automatic retries.
+
+Expected: the rows stay during the retries. Then "Couldn't load volumes" and Retry replace them.
+
+### Reloading the page returns to All Volumes (G9)
+
+1. Open the page, choose Supported and reload.
+
+Expected: the dropdown reads "All Volumes (12)" and there are 12 rows.
+
+### A crash stays inside the table (G10, G11)
+
+1. Open the page. Make the answer for Supported a 200 with the body `{}`.
+2. Choose Supported.
+3. Let requests answer normally and press Retry.
+
+Expected: "Something went wrong" and Retry replace the table and its dropdown; the rest of the page
+works. After Retry, the dropdown is back on All Volumes and 12 rows load after a skeleton.
