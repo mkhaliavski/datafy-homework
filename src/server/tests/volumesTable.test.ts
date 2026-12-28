@@ -7,10 +7,10 @@ const volumes = testVolumes(TEST_NOW);
 const app = createApp(volumes);
 
 test('The server filters, counts and keeps the order', async () => {
-  const viewCounts = { all: 12, Supported: 4, 'Pending Setup': 3, Unsupported: 5 };
+  const totals = { all: 12, Supported: 4, 'Pending Setup': 3, Unsupported: 5 };
 
   const all = await request(app).get('/api/volumes').expect(200);
-  expect(all.body).toMatchObject({ accountTotal: 12, filteredTotal: 12, viewCounts });
+  expect(all.body).toEqual({ rows: expect.any(Array), totals });
   expect(all.body.rows.map((row: { id: string }) => row.id)).toEqual(volumes.map(({ id }) => id));
 
   for (const [eligibility, count] of [
@@ -20,7 +20,7 @@ test('The server filters, counts and keeps the order', async () => {
   ] as const) {
     const { body } = await request(app).get('/api/volumes').query({ eligibility }).expect(200);
     const expected = volumes.filter((volume) => volume.eligibility === eligibility);
-    expect(body).toMatchObject({ accountTotal: 12, filteredTotal: count, viewCounts });
+    expect(body).toEqual({ rows: expect.any(Array), totals });
     expect(body.rows).toHaveLength(count);
     expect(body.rows.map((row: { id: string }) => row.id)).toEqual(expected.map(({ id }) => id));
   }

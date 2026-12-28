@@ -4,7 +4,11 @@ import type { VolumeView } from '@shared/api/volumesTable';
 import { Table } from '@/components/base/Table';
 import { useVolumesTable } from '@/dal/useVolumesTable';
 import { formatNumber } from '@/libs/format/format';
-import { COLUMNS, TABLE_MIN_SPACE } from '@/features/volumes-table/consts';
+import {
+  COLUMNS,
+  LONG_LIST_MIN_SPACE,
+  SHORT_LIST_MAX_ROWS,
+} from '@/features/volumes-table/consts';
 import { VolumesTableRows } from './VolumesTableRows';
 import { VolumesToolbar } from './VolumesToolbar';
 
@@ -18,6 +22,9 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
   const query = useVolumesTable(view);
   // After a failed refresh the old data still exists, but must not be shown.
   const answer = query.isError ? undefined : query.data;
+  const hasFailed = query.isError && !query.isFetching;
+  // Loading counts as long, so the page keeps its height until it is known that less is needed.
+  const isLong = !hasFailed && (!answer || answer.rows.length > SHORT_LIST_MAX_ROWS);
 
   return (
     <section className="flex flex-1 flex-col">
@@ -30,10 +37,13 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
           {t('volumesTable.tab')}
         </button>
       </div>
-      <VolumesToolbar view={view} onViewChange={setView} counts={answer?.viewCounts} />
-      {/* The space that is left. The table is out of the flow, so its rows cannot make it taller. */}
-      <div className="relative mt-3 flex-1" style={{ minHeight: TABLE_MIN_SPACE }}>
-        <div className="absolute inset-0">
+      <VolumesToolbar view={view} onViewChange={setView} totals={answer?.totals} />
+      {/* The space that is left. A long table is out of the flow, so its rows cannot make it taller. */}
+      <div
+        className="relative mt-3 flex-1"
+        style={{ minHeight: isLong ? LONG_LIST_MIN_SPACE : undefined }}
+      >
+        <div className={isLong ? 'absolute inset-0' : undefined}>
           <Table.Root>
             {/* A new view is a new table, so it starts at its first row. */}
             <Table.Grid key={view}>
@@ -46,8 +56,9 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
               </Table.Header>
               <Table.Body>
                 <VolumesTableRows
-                  answer={answer}
-                  hasFailed={query.isError && !query.isFetching}
+                  rows={answer?.rows}
+                  isAccountEmpty={answer?.totals.all === 0}
+                  hasFailed={hasFailed}
                   onRetry={() => void query.refetch()}
                   onOpenVolume={onOpenVolume}
                 />
@@ -58,8 +69,8 @@ export function VolumesTableContent({ onOpenVolume }: VolumesTableContentProps) 
               <p className="min-h-5">
                 {answer &&
                   t('volumesTable.result', {
-                    count: answer.filteredTotal,
-                    total: formatNumber(answer.filteredTotal),
+                    count: answer.totals[view],
+                    total: formatNumber(answer.totals[view]),
                   })}
               </p>
               <p className="mt-1 text-xs text-secondary">{t('volumesTable.footer')}</p>

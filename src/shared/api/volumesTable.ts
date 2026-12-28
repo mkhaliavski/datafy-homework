@@ -25,8 +25,6 @@ export type VolumeTableRow = Pick<
 export type VolumesTableAnswer = {
   /** The matching volumes, in their original order. */
   rows: VolumeTableRow[];
-  accountTotal: number;
-  filteredTotal: number;
   /** How many volumes each view has, whatever the filter. */
-  viewCounts: Record<VolumeView, number>;
+  totals: Record<VolumeView, number>;
 };

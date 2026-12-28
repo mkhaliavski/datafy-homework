@@ -48,6 +48,10 @@ async function scrollToEnd(area: Locator) {
   await area.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
 }
 
+/** How far the page can scroll. */
+const getPageOverflow = (page: Page) =>
+  page.getByRole('main').evaluate((node) => node.scrollHeight - node.clientHeight);
+
 const getScrollTop = (area: Locator) => area.evaluate((element) => element.scrollTop);
 
 async function getBox(element: Locator) {
@@ -143,6 +147,16 @@ test.describe('with no volumes', () => {
     await expect(message).toBeVisible();
     await expect(header).toBeVisible();
     await expect(line).toHaveText('0 volumes');
+  });
+
+  test('An empty table does not make the page scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/fleet');
+    const { table, footer } = findTable(page);
+    await expect(table.getByText('No volumes in this account')).toBeVisible();
+
+    await expect(footer).toBeInViewport({ ratio: 1 });
+    expect(await getPageOverflow(page)).toBe(0);
   });
 });
 
@@ -321,7 +335,23 @@ test('A short list makes a short table', async ({ page }) => {
   expect((await getBox(dropdown)).y).toBe(dropdownBefore);
 });
 
-// In the test above, a short list cannot scroll, so the browser itself returns it to the top.
+test('A short list leaves no empty space below it', async ({ page }) => {
+  // Too low for any table, so the page always scrolls and its end shows what is below the table.
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto('/fleet');
+  const { rows, scroller } = findTable(page);
+  await expect(rows).toHaveCount(12);
+  await chooseView(page, 'Pending Setup');
+  await expect(rows).toHaveCount(3);
+
+  await scrollToEnd(page.getByRole('main'));
+  const frame = await getBox(scroller.locator('..'));
+  // Only the page's padding.
+  expect(600 - (frame.y + frame.height)).toBeCloseTo(24, 0);
+  expect(await scroller.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
+});
+
+// In 'A short list makes a short table', a short list cannot scroll, so the browser itself returns it to the top.
 test.describe('with many Unsupported volumes', () => {
   const copies = sampleVolumes.map((volume) => ({ ...volume, id: `${volume.id}-copy` }));
   test.use({ volumes: [[...sampleVolumes, ...copies], { scope: 'test' }] });
@@ -389,6 +419,8 @@ test('A new filter never shows the old rows', async ({ page }) => {
   const release = await delayAnswers(page, SUPPORTED);
   await chooseView(page, 'Supported');
   await expect(skeleton.first()).toBeVisible();
+  // Five rows of seven columns.
+  await expect(skeleton).toHaveCount(5 * 7);
   await expect(header).toBeVisible();
   await expect(rows).toHaveCount(0);
   await expect(line).toHaveCount(0);
