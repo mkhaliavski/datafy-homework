@@ -28,6 +28,13 @@ export function alreadyReviewed(response: Response<ApiErrorBody>): void {
     .json({ error: { code: ALREADY_REVIEWED, path: [], message: 'The volume has a review' } });
 }
 
+/** Answers everything when the server has no usable data. The cause is logged when it starts. */
+export const volumesUnavailable: RequestHandler<object, ApiErrorBody> = (_request, response) => {
+  response
+    .status(500)
+    .json({ error: { code: 'volumes_unavailable', path: [], message: 'No usable volume data' } });
+};
+
 /** The last resort: the details go to the server's console, never to the client. */
 export const unexpectedFault: ErrorRequestHandler<object, ApiErrorBody> = (
   error,

@@ -9,8 +9,8 @@ export const PAGE_ORIGIN = process.env.PAGE_ORIGIN
   ? new URL(process.env.PAGE_ORIGIN).origin
   : undefined;
 
-/** Another file can be chosen to demonstrate states such as an empty account. */
-export const VOLUMES_FILE = resolve(projectRoot, process.env.VOLUMES_FILE ?? 'data/volumes.json');
+/** The sample data. `--data` chooses another file, to show states such as an empty account. */
+export const VOLUMES_FILE = resolve(projectRoot, 'data/volumes.json');
 
 /** The demo account, shown in the top bar. There is no sign-in, so it saves every review. */
 export const ACCOUNT_NAME = 'Automation';

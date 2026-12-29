@@ -3,7 +3,7 @@
 ## Folders
 
 ```
-data/volumes.json     the sample data
+data/                 the sample data, and the files for the empty and the error state
 e2e/                  browser tests
 src/
   shared/             used by both sides
@@ -15,7 +15,7 @@ src/
     services/           calculations on volumes; know nothing about HTTP
     repositories/       where volumes come from: the data file, then memory
     models/             what only the server holds: the complete volume
-    middleware/         error answers
+    middleware/         error answers, reading JSON bodies
     tests/              API tests and their data
   client/
     index.tsx         providers and routes

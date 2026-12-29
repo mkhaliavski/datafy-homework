@@ -7,13 +7,15 @@ import type { Volume } from '../src/server/models/volume.ts';
 
 /**
  * Starts a server of its own for every test, so no test sees another's data. Use
- * `test.use({ volumes: [] })` to start one with other data.
+ * `test.use({ volumes: [] })` to start one with other data, and `test.use({ isDataUsable: false })` for
+ * one whose data file could not be used.
  */
-export const test = base.extend<{ volumes: Volume[] }>({
+export const test = base.extend<{ volumes: Volume[]; isDataUsable: boolean }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright requires a destructured argument
   volumes: async ({}, use) => use(testVolumes(new Date())),
-  baseURL: async ({ volumes }, use) => {
-    const server = servePage(createApp(volumes)).listen(0);
+  isDataUsable: true,
+  baseURL: async ({ volumes, isDataUsable }, use) => {
+    const server = servePage(createApp(isDataUsable ? volumes : null)).listen(0);
     await once(server, 'listening');
     const address = server.address();
     if (address === null || typeof address === 'string') throw new Error('The server has no port');

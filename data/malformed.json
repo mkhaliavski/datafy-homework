@@ -1,0 +1,56 @@
+[
+  {
+    "id": "vol-0a1b2c3d4e5f60718",
+    "name": "orders-db-data",
+    "region": "us-east-1",
+    "eligibility": "Supported",
+    "autoscaleStatus": "No AutoScaler",
+    "instanceId": "i-0b7e1c9a2d4f58601",
+    "cluster": "prod-eks",
+    "nodeGroup": "prod-ng-general",
+    "volumeType": "gp3",
+    "currentSizeGiB": "1,000 GiB",
+    "originalSizeGiB": 1000,
+    "usedGiB": 120,
+    "utilizationPct": 12,
+    "iops": 3000,
+    "throughputMiBps": 125,
+    "lastAttached": "2026-02-11T10:05:00Z",
+    "state": "in-use",
+    "tags": [
+      {
+        "key": "Name",
+        "value": "orders-db-data"
+      },
+      {
+        "key": "CSIVolumeName",
+        "value": "pvc-305e5d66-3e2d-4ff7-9ddb-18e32a1ac2ad"
+      },
+      {
+        "key": "Team",
+        "value": "payments"
+      }
+    ],
+    "eligibilityNotes": [
+      {
+        "title": "Low utilization",
+        "detail": "12% of 1,000 GiB is used"
+      },
+      {
+        "title": "No AutoScale rule",
+        "detail": "No rule matches this volume yet"
+      }
+    ],
+    "reviewed": false,
+    "reviewNote": null,
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "utilizationHistory": [
+      {
+        "at": "2026-02-11T12:00:00Z",
+        "utilizationPct": 12,
+        "usedGiB": 120.0
+      }
+    ]
+  }
+]

@@ -51,5 +51,5 @@ The state of a volume that has a saved **Review**.
 _Avoid_: Approved, done
 
 **Planned action**:
-A recorded intent for a volume: Keep as is, Enable AutoScale, Migrate to gp3 or Delete volume. It changes nothing about the volume and is separate from the **Review**.
+A recorded intent for a volume: Keep as is, Enable AutoScale, Migrate to gp3 or Delete volume. It changes nothing about the volume and is separate from the **Review**. Not built yet.
 _Avoid_: Action, task

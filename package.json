@@ -51,9 +51,11 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "dev": "concurrently --kill-others --names server,client \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:server": "node --watch src/server/index.ts --shift-dates",
-    "dev:client": "vite",
+    "dev": "npm run dev:app -- --shift-dates",
+    "dev:empty-charts": "npm run dev:app",
+    "dev:empty": "npm run dev:app -- --data data/empty.json",
+    "dev:error": "npm run dev:app -- --data data/malformed.json",
+    "dev:app": "concurrently --kill-others --passthrough-arguments --names server,client \"node --watch src/server/index.ts {@}\" vite --",
     "build": "vite build",
     "start": "node src/server/index.ts --shift-dates --serve-page",
     "typecheck": "tsc -b",

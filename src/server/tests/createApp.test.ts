@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, test } from 'vitest';
 import { createApp } from '../createApp.ts';
+import { readVolumesFile } from '../repositories/volumesFile.ts';
 import { TEST_NOW, testVolumes } from './testVolumes.ts';
 
 describe('createApp', () => {
@@ -33,4 +34,18 @@ describe('createApp', () => {
     expect(preflight.headers['access-control-allow-origin']).toBe('https://page.example');
     expect(preflight.headers['access-control-allow-headers']).toBe('content-type');
   });
+
+  test.each(['/api/volumes', '/api/stats/total-volumes'])('%s fails without usable data', async (path) => {
+    const response = await request(createApp(null)).get(path);
+
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({
+      error: { code: 'volumes_unavailable', path: [], message: 'No usable volume data' },
+    });
+  });
+});
+
+test('the files for the empty and the error state are what they should be', () => {
+  expect(readVolumesFile('data/empty.json')).toEqual([]);
+  expect(() => readVolumesFile('data/malformed.json')).toThrow('currentSizeGiB');
 });
