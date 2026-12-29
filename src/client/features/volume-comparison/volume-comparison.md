@@ -47,6 +47,8 @@ Look:
 - **C14** IF the browser window is narrower than 640 px, THEN the **Comparison** fills it, and each label
   stands above its two values, which stay side by side.
 - **C15** Long values wrap in full. The **Comparison** never scrolls sideways.
+- **C16** IF rows are hidden below the bottom edge, THEN a soft shadow lies along that edge. It disappears at
+  the last row.
 
 ## Decisions
 
@@ -183,6 +185,17 @@ Checked by: automated
 Expected: after step 1 the window is 720 px wide and centred, with the labels on the left and two equal columns
 beside them. After step 2 it is no taller than the browser window, and the title, the X and both Volume IDs
 with their Name tags are still visible, together with Review status.
+
+Checked by: automated
+
+### A shadow shows that more rows are below (C16)
+
+1. Open a 1440 x 900 window and compare orders-db-data with ml-training-cache.
+2. Make the browser window 800 x 600 px.
+3. Scroll the rows to their end, then back to the top.
+
+Expected: after step 1 every row is visible and there is no shadow. After step 2 a shadow lies along the whole
+bottom edge. In step 3 it is gone at the end and back at the top.
 
 Checked by: automated
 

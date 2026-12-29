@@ -1,6 +1,6 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
-import { type PropsWithChildren, useRef } from 'react';
+import { type PropsWithChildren, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from './Button';
 
@@ -15,7 +15,8 @@ type ModalProps = PropsWithChildren<{
 
 /**
  * A centred window that blocks and dims the page behind it, and fills a narrow browser window. Its
- * content scrolls under the title, up to which a `sticky top-0` element stays in place.
+ * content scrolls under the title, up to which a `sticky top-0` element stays in place. A shadow at the
+ * bottom edge shows that there is more below.
  */
 export function Modal({ isOpen, title, children, onClose, returnFocus }: ModalProps) {
   const { t } = useTranslation();
@@ -53,9 +54,39 @@ export function Modal({ isOpen, title, children, onClose, returnFocus }: ModalPr
               />
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+          <ModalBody>{children}</ModalBody>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+function ModalBody({ children }: PropsWithChildren) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+
+  // Unlike a scroll listener, this also notices a resized window and content that grows.
+  useEffect(() => {
+    if (!end.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => setHasMoreBelow(entries.at(-1)?.isIntersecting === false),
+      // Scroll positions are rounded, so the end can stay a fraction of a pixel away.
+      { root: scroller.current, rootMargin: '0px 0px 1px' },
+    );
+    observer.observe(end.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {children}
+        <div ref={end} />
+      </div>
+      {hasMoreBelow && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-1 h-8 bg-linear-to-t from-main/15 to-transparent" />
+      )}
+    </>
   );
 }

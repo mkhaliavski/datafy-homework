@@ -37,6 +37,8 @@ export function findComparison(page: Page) {
     close: root.getByRole('button', { name: 'Close' }),
     /** The element that scrolls the rows. */
     scroller: root.locator('.overflow-y-auto'),
+    /** The shadow at the bottom edge. */
+    scrollShadow: root.locator('.bg-linear-to-t'),
     left: root.getByRole('columnheader').nth(0),
     right: root.getByRole('columnheader').nth(1),
     rows,

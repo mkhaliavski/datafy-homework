@@ -211,6 +211,28 @@ test('The window has its size and keeps its top in place', async ({ page }) => {
   expect((await getBox(row('Review status'))).y).toBeGreaterThanOrEqual(header.y + header.height);
 });
 
+test('A shadow shows that more rows are below', async ({ page }) => {
+  await page.goto('/fleet');
+  await compareOrders(page);
+  const { root, values, row, scroller, scrollShadow } = findComparison(page);
+  await expect(values('Utilization')).toHaveText(['12%', '18%']);
+  await expect(scrollShadow).toHaveCount(0);
+
+  await page.setViewportSize({ width: 800, height: 600 });
+  await expect(scrollShadow).toBeVisible();
+  const window = await getBox(root);
+  const shadow = await getBox(scrollShadow);
+  expect(shadow.width).toBe(window.width);
+  expect(shadow.y + shadow.height).toBeCloseTo(window.y + window.height, 0);
+
+  await scroller.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+  await expect(row('Review status')).toBeInViewport({ ratio: 1 });
+  await expect(scrollShadow).toHaveCount(0);
+
+  await scroller.evaluate((node) => node.scrollTo({ top: 0 }));
+  await expect(scrollShadow).toBeVisible();
+});
+
 test('A narrow window keeps the values side by side', async ({ page }) => {
   await page.goto('/fleet');
   await comparePair(page, ORDERS, REVIEWED);
