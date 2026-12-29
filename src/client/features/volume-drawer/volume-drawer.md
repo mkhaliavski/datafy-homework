@@ -698,6 +698,22 @@ form stays in place during step 2, and the end of the charts is not hidden behin
 
 Checked by: automated
 
+### A full review stays readable with the longest content (D19, D20, D24, D31, C4, C13, C15, G7)
+
+1. In a 1440 x 900 window, compare `vol-05a9c1d7e3b48f260`, whose Name tag has about 100 characters, with
+   `vol-0c47e8b15a2d9f630`, which has no Name tag and several missing values. Scroll the rows to their end.
+2. Close the **Comparison**, open `vol-0a1b2c3d4e5f60718`, and save a note of 500 characters with line breaks
+   and one word of more than 100 characters.
+3. Reload the page. Repeat steps 1 and 2 in an 800 x 600 window, with `vol-0b6e4d1a7c9f32850` in step 2.
+
+Look at a screenshot after each step.
+
+Expected: nothing overlaps, is cut off or scrolls sideways. It is clear which value belongs to which volume,
+and missing values do not look like errors. The "Review saved" toast does not cover the saved note. Colours,
+fonts and spacing match the design.
+
+Checked by: agent
+
 ### The server saves a Review and nothing else (D36)
 
 1. With the clock at 2026-02-11 12:00 UTC, send the note "  Checked  " for the volume.
